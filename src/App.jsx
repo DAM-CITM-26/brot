@@ -11,6 +11,7 @@ export default function App() {
   // Ids de las recetas guardadas. Vive aquí, en App, para que no se pierda
   // al cambiar de pestaña (las pantallas se destruyen al salir).
   const [guardades, setGuardades] = useState([]);
+  
  
   const alternaGuardada = (id) =>
     setGuardades((actuals) =>
