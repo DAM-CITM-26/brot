@@ -1,6 +1,6 @@
-export default function TargetaRecepta({ recepta, guardada, alternaGuardada }) {
+export default function TargetaRecepta({ recepta, guardada, alternaGuardada, onObrir }) {
   return (
-    <article className="targeta">
+    <article className="targeta" onClick={onObrir}>
       <img src={recepta.imatge} alt={recepta.nom} className="targeta-imatge" />
 
       <div className="targeta-info">
@@ -16,7 +16,10 @@ export default function TargetaRecepta({ recepta, guardada, alternaGuardada }) {
       <button
         type="button"
         className="targeta-guardar"
-        onClick={() => alternaGuardada(recepta.id)}
+        onClick={(e) => {
+          e.stopPropagation();
+          alternaGuardada(recepta.id);
+        }}
         aria-label={guardada ? "Treure de guardades" : "Guardar recepta"}
       >
         {guardada ? "♥" : "♡"}
