@@ -1,8 +1,4 @@
-import { useState } from "react";
-
-export default function TargetaRecepta({ recepta }) {
-  const [guardada, setGuardada] = useState(false);
-
+export default function TargetaRecepta({ recepta, guardada, alternaGuardada }) {
   return (
     <article className="targeta">
       <img src={recepta.imatge} alt={recepta.nom} className="targeta-imatge" />
@@ -20,7 +16,7 @@ export default function TargetaRecepta({ recepta }) {
       <button
         type="button"
         className="targeta-guardar"
-        onClick={() => setGuardada(!guardada)}
+        onClick={() => alternaGuardada(recepta.id)}
         aria-label={guardada ? "Treure de guardades" : "Guardar recepta"}
       >
         {guardada ? "♥" : "♡"}

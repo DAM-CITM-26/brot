@@ -5,7 +5,7 @@ import { getReceptes } from "../data/receptes";
 import { obtenirReceptes, cercarReceptes } from "../services/receptesApi";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
  
-export default function PantallaReceptes() {
+export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [cerca, setCerca] = useState("");       // lo que hay escrito en el cuadro
   const [consulta, setConsulta] = useState(""); // lo que se envió con Enter ("" = lista inicial)
   const [filtresActius, setFiltresActius] = useState([]);
@@ -110,7 +110,12 @@ export default function PantallaReceptes() {
  
           {!carregant &&
             receptesFiltrades.map((r) => (
-              <TargetaRecepta key={r.id} recepta={r} />
+              <TargetaRecepta
+                key={r.id}
+                recepta={r}
+                guardada={guardades.includes(r.id)}
+                alternaGuardada={alternaGuardada}
+              />
             ))}
  
           {!carregant && resultats.error && (
