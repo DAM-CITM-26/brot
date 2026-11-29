@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { obtenirDetallRecepta } from "../services/receptesApi";
-import "./PantallaDetallRecepta.css";
 
 const TEXT_ORIGEN = {
   app: "DE L'APP",

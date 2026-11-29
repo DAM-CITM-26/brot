@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
+import PantallaDetallRecepta from "./PantallaDetallRecepta";
 import { getReceptes } from "../data/receptes";
 import { obtenirReceptes, cercarReceptes } from "../services/receptesApi";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
@@ -11,6 +12,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [filtresActius, setFiltresActius] = useState([]);
   // `clau` indica a qué consulta corresponde la lista
   const [resultats, setResultats] = useState({ clau: null, llista: [], error: false });
+  const [seleccionada, setSeleccionada] = useState(null);
  
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +61,17 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
  
   // El nombre ya lo filtra la API, aquí solo aplicamos los filtros de los botones
   const receptesFiltrades = filtrarReceptes(resultats.llista, "", filtresActius);
+
+  if (seleccionada) {
+    return (
+      <PantallaDetallRecepta
+        recepta={seleccionada}
+        onTornar={() => setSeleccionada(null)}
+        guardada={guardades.includes(seleccionada.id)}
+        alternaGuardada={alternaGuardada}
+      />
+    );
+  }
  
   return (
     <Pantalla titol="Receptes">
@@ -115,6 +128,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
                 recepta={r}
                 guardada={guardades.includes(r.id)}
                 alternaGuardada={alternaGuardada}
+                onObrir={() => setSeleccionada(r)}
               />
             ))}
  
