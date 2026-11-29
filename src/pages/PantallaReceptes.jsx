@@ -1,22 +1,65 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
 import { getReceptes } from "../data/receptes";
+import { obtenirReceptes, cercarReceptes } from "../services/receptesApi";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
-
+ 
 export default function PantallaReceptes() {
-  const [cerca, setCerca] = useState("");
+  const [cerca, setCerca] = useState("");       // lo que hay escrito en el cuadro
+  const [consulta, setConsulta] = useState(""); // lo que se envió con Enter ("" = lista inicial)
   const [filtresActius, setFiltresActius] = useState([]);
-
+  // `clau` indica a qué consulta corresponde la lista
+  const [resultats, setResultats] = useState({ clau: null, llista: [], error: false });
+ 
+  useEffect(() => {
+    const controller = new AbortController();
+    const cercantApi = consulta !== "";
+ 
+    const peticio = cercantApi
+      ? cercarReceptes(consulta, controller.signal)
+      : obtenirReceptes();
+ 
+    peticio
+      .then((llista) => {
+        if (!controller.signal.aborted) {
+          setResultats({ clau: consulta, llista, error: false });
+        }
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return; // la hemos cancelado nosotros
+        console.error(error);
+        setResultats(
+          cercantApi
+            ? { clau: consulta, llista: [], error: true }
+            : { clau: "", llista: getReceptes(), error: false } // plan B local
+        );
+      });
+ 
+    // Si se envía otra búsqueda mientras esta carga, cancelamos la anterior
+    return () => controller.abort();
+  }, [consulta]);
+ 
+  const enviaCerca = () => setConsulta(cerca.trim().toLowerCase());
+ 
+  const canviaText = (e) => {
+    setCerca(e.target.value);
+    // Si se borra el texto (también con la X del buscador), volvemos a la lista inicial
+    if (e.target.value === "") setConsulta("");
+  };
+ 
   const alternaFiltre = (id) => {
     setFiltresActius((actius) =>
       actius.includes(id) ? actius.filter((f) => f !== id) : [...actius, id]
     );
   };
-
-  const receptes = getReceptes();
-  const receptesFiltrades = filtrarReceptes(receptes, cerca, filtresActius);
-
+ 
+  // Mientras la lista no corresponde a la consulta enviada, estamos cargando
+  const carregant = resultats.clau !== consulta;
+ 
+  // El nombre ya lo filtra la API, aquí solo aplicamos los filtros de los botones
+  const receptesFiltrades = filtrarReceptes(resultats.llista, "", filtresActius);
+ 
   return (
     <Pantalla titol="Receptes">
       <div>
@@ -37,13 +80,17 @@ export default function PantallaReceptes() {
           </svg>
           <input
             type="search"
+            enterKeyHint="search"
             placeholder="Cerca receptes vegetarianes"
             aria-label="Cerca receptes vegetarianes"
             value={cerca}
-            onChange={(e) => setCerca(e.target.value)}
+            onChange={canviaText}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") enviaCerca();
+            }}
           />
         </label>
-
+ 
         <div className="filtres">
           {FILTRES.map((f) => (
             <button
@@ -57,12 +104,20 @@ export default function PantallaReceptes() {
             </button>
           ))}
         </div>
-
+ 
         <div className="llista">
-          {receptesFiltrades.map((r) => (
-            <TargetaRecepta key={r.id} recepta={r} />
-          ))}
-          {receptesFiltrades.length === 0 && (
+          {carregant && <p>Carregant receptes…</p>}
+ 
+          {!carregant &&
+            receptesFiltrades.map((r) => (
+              <TargetaRecepta key={r.id} recepta={r} />
+            ))}
+ 
+          {!carregant && resultats.error && (
+            <p>No s'ha pogut fer la cerca. Torna-ho a provar.</p>
+          )}
+ 
+          {!carregant && !resultats.error && receptesFiltrades.length === 0 && (
             <p>No s'ha trobat cap recepta.</p>
           )}
         </div>
@@ -70,3 +125,4 @@ export default function PantallaReceptes() {
     </Pantalla>
   );
 }
+ 
