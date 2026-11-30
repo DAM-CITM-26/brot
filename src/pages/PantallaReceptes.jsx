@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
 import MissatgeError from "../components/MissatgeError";
@@ -11,6 +11,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [cerca, setCerca] = useState("");
   const [consulta, setConsulta] = useState("");
   const [seleccionada, setSeleccionada] = useState(null);
+  const campCerca = useRef(null);
 
   const { filtresActius, alternaFiltre } = useFiltres();
   const { receptes, carregant, error, reintentar } = useReceptes(consulta);
@@ -21,6 +22,12 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
     setCerca(e.target.value);
     if (e.target.value === "") setConsulta("");
   };
+
+  function esborrarCerca() {
+    setCerca("");
+    setConsulta("");
+    campCerca.current.focus();
+  }
 
   // El nom ja el filtra l'API, aquí només apliquem els botons de filtre
   const receptesFiltrades = filtrarReceptes(receptes, "", filtresActius);
@@ -39,7 +46,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
   return (
     <Pantalla titol="Receptes">
       <div>
-        <label className="buscador">
+        <div className="buscador">
           <svg
             className="buscador-icona"
             viewBox="0 0 24 24"
@@ -55,6 +62,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
             <line x1="15.5" y1="15.5" x2="21" y2="21" />
           </svg>
           <input
+            ref={campCerca}
             type="search"
             enterKeyHint="search"
             placeholder="Cerca receptes vegetarianes"
@@ -65,7 +73,17 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
               if (e.key === "Enter") enviaCerca();
             }}
           />
-        </label>
+          {cerca !== "" && (
+            <button
+              type="button"
+              className="buscador-esborrar"
+              onClick={esborrarCerca}
+              aria-label="Esborrar cerca"
+            >
+              ✕
+            </button>
+          )}
+        </div>
 
         <div className="filtres">
           {FILTRES.map((f) => (
