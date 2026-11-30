@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
 import MissatgeError from "../components/MissatgeError";
-import { useNavigate } from "react-router";
 import { useReceptes } from "../hooks/useReceptes";
 import { useFiltres } from "../hooks/useFiltres";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
@@ -10,7 +9,6 @@ import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
 export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [cerca, setCerca] = useState("");
   const [consulta, setConsulta] = useState("");
-  const navigate = useNavigate();
   const campCerca = useRef(null);
 
   const { filtresActius, alternaFiltre } = useFiltres();
@@ -99,7 +97,6 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
                 recepta={r}
                 guardada={guardades.includes(r.id)}
                 alternaGuardada={alternaGuardada}
-                onObrir={() => navigate(`/receptes/${r.id}`)}
               />
             ))}
 

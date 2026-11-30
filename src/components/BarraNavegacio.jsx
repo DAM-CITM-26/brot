@@ -1,10 +1,14 @@
+import { NavLink, useLocation } from "react-router";
+
 const PESTANYES = [
-  { id: "receptes", etiqueta: "Receptes", icona: `${import.meta.env.BASE_URL}receptes.svg` },
-  { id: "balanc", etiqueta: "Balanç", icona: `${import.meta.env.BASE_URL}balanc.svg` },
-  { id: "perfil", etiqueta: "Perfil", icona: `${import.meta.env.BASE_URL}perfil.svg` },
+  { id: "receptes", ruta: "/", etiqueta: "Receptes", icona: `${import.meta.env.BASE_URL}receptes.svg` },
+  { id: "balanc", ruta: "/balanc", etiqueta: "Balanç", icona: `${import.meta.env.BASE_URL}balanc.svg` },
+  { id: "perfil", ruta: "/perfil", etiqueta: "Perfil", icona: `${import.meta.env.BASE_URL}perfil.svg` },
 ];
 
-export default function BarraNavegacio({ pestanya, setPestanya }) {
+export default function BarraNavegacio() {
+  const { pathname } = useLocation();
+  const pestanya = pathname.split("/")[1] || "receptes";
   const indexActiu = PESTANYES.findIndex((p) => p.id === pestanya);
 
   return (
@@ -16,15 +20,10 @@ export default function BarraNavegacio({ pestanya, setPestanya }) {
         />
       )}
       {PESTANYES.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          className={p.id === pestanya ? "pestanya activa" : "pestanya"}
-          onClick={() => setPestanya(p.id)}
-        >
+        <NavLink key={p.id} to={p.ruta} className="pestanya">
           <img src={p.icona} alt="" className="icona" />
           <span>{p.etiqueta}</span>
-        </button>
+        </NavLink>
       ))}
     </nav>
   );
