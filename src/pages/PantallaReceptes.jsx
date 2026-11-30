@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
+import MissatgeError from "../components/MissatgeError";
 import PantallaDetallRecepta from "./PantallaDetallRecepta";
 import { useReceptes } from "../hooks/useReceptes";
 import { useFiltres } from "../hooks/useFiltres";
@@ -12,7 +13,7 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [seleccionada, setSeleccionada] = useState(null);
 
   const { filtresActius, alternaFiltre } = useFiltres();
-  const { receptes, carregant, error } = useReceptes(consulta);
+  const { receptes, carregant, error, reintentar } = useReceptes(consulta);
 
   const enviaCerca = () => setConsulta(cerca.trim().toLowerCase());
 
@@ -96,7 +97,10 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
             ))}
 
           {!carregant && error && (
-            <p>No s'han pogut carregar les receptes. Torna-ho a provar.</p>
+            <MissatgeError
+              missatge="No s'han pogut carregar les receptes."
+              onReintentar={reintentar}
+            />
           )}
 
           {!carregant && !error && receptesFiltrades.length === 0 && (
