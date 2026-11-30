@@ -1,4 +1,5 @@
 import { NUTRIENTS } from "../data/nutrients";
+import { obtenirEtiquetes, obtenirAllergens, esFontIode } from "../utils/etiquetes";
  
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";
@@ -7,23 +8,6 @@ const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
 const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
 const CLAU_CACHE = `brot-receptes-v3-${NUM_RECEPTES}`;
 const CLAU_CACHE_DETALL = "brot-detall-v1-";
- 
-// Palabras que, si aparecen en el nombre de un ingrediente, activan la etiqueta
-const FRUITS_SECS = ["almond", "walnut", "hazelnut", "cashew", "pistachio", "pecan", "pine nut", "macadamia"];
-const ALGUES = ["seaweed", "kelp", "kombu", "wakame", "nori", "dulse", "hijiki", "sea vegetable"];
-const LACTICS = ["milk", "cheese", "butter", "cream", "yogurt", "whey", "parmesan", "mozzarella", "cheddar", "ricotta"];
-const GLUTEN = ["wheat", "flour", "pasta", "bread", "barley", "rye", "spaghetti", "noodle", "cracker", "couscous"];
-const SOJA = ["soy", "tofu", "edamame", "tamari", "miso", "tempeh"];
-const OUS = ["egg"];
-const SESAM = ["sesame", "tahini"];
-const CACAUETS = ["peanut"];
- 
-// ¿Algún ingrediente contiene alguna de estas palabras?
-function conteIngredient(ingredients, paraules) {
-  return ingredients.some((i) =>
-    paraules.some((p) => i.name.toLowerCase().includes(p))
-  );
-}
  
 // Valor de un nutriente en el total de la receta (por ración)
 function valorTotal(nutrients, nomApi) {
@@ -64,11 +48,7 @@ function adaptarRecepta(r) {
   const ingredients = r.nutrition?.ingredients ?? [];
  
   const proteines = valorTotal(totals, "Protein") ?? 0;
- 
-  const etiquetes = [];
-  if (r.dairyFree) etiquetes.push("sense-lactics");
-  if (proteines >= 15) etiquetes.push("alt-proteines");
-  if (!conteIngredient(ingredients, FRUITS_SECS)) etiquetes.push("sense-fruits-secs");
+  const etiquetes = obtenirEtiquetes(r, proteines, ingredients);
  
   return {
     id: r.id,
@@ -78,7 +58,7 @@ function adaptarRecepta(r) {
     racions: r.servings,
     imatge: r.image,
     etiquetes,
-    fontIode: conteIngredient(ingredients, ALGUES), // true si lleva alga
+    fontIode: esFontIode(ingredients),              // true si lleva alga
     nutrients: calcularNutrients(r.nutrition),      // valores por ración
   };
 }
@@ -133,18 +113,6 @@ function netejarResum(html) {
   const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const frases = text.split(/(?<=[.!?])\s+/);
   return frases.slice(0, 2).join(" ");
-}
-
-function obtenirAllergens(r, ingredients) {
-  const llista = [];
-  if (r.dairyFree === false || conteIngredient(ingredients, LACTICS)) llista.push("Làctics");
-  if (r.glutenFree === false || conteIngredient(ingredients, GLUTEN)) llista.push("Gluten");
-  if (conteIngredient(ingredients, FRUITS_SECS)) llista.push("Fruits secs");
-  if (conteIngredient(ingredients, CACAUETS)) llista.push("Cacauets");
-  if (conteIngredient(ingredients, SOJA)) llista.push("Soja");
-  if (conteIngredient(ingredients, OUS)) llista.push("Ous");
-  if (conteIngredient(ingredients, SESAM)) llista.push("Sèsam");
-  return llista;
 }
 
 function adaptarDetall(r) {
