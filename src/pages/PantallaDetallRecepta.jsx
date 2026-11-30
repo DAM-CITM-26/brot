@@ -1,16 +1,19 @@
+import { useParams, useNavigate } from "react-router";
 import DetallRecepta from "../components/DetallRecepta";
 import MissatgeError from "../components/MissatgeError";
 import { useRecepta } from "../hooks/useRecepta";
 
 // Carrega la recepta per id i, quan la té, la passa a DetallRecepta per pintar-la
 export default function PantallaDetallRecepta({
-  recepta,
-  onTornar,
-  guardada,
+  guardades,
   alternaGuardada,
   onAfegirDia,
 }) {
-  const { recepta: detall, carregant, error, reintentar } = useRecepta(recepta.id);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const onTornar = () => navigate(-1);
+  const guardada = guardades.includes(Number(id));
+  const { recepta: detall, carregant, error, reintentar } = useRecepta(id);
 
   return (
     <div className="pantalla pantalla-detall">

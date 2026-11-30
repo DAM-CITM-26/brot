@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
 import MissatgeError from "../components/MissatgeError";
-import PantallaDetallRecepta from "./PantallaDetallRecepta";
 import { useReceptes } from "../hooks/useReceptes";
 import { useFiltres } from "../hooks/useFiltres";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
@@ -10,7 +9,6 @@ import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
 export default function PantallaReceptes({ guardades, alternaGuardada }) {
   const [cerca, setCerca] = useState("");
   const [consulta, setConsulta] = useState("");
-  const [seleccionada, setSeleccionada] = useState(null);
   const campCerca = useRef(null);
 
   const { filtresActius, alternaFiltre } = useFiltres();
@@ -31,17 +29,6 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
 
   // El nom ja el filtra l'API, aquí només apliquem els botons de filtre
   const receptesFiltrades = filtrarReceptes(receptes, "", filtresActius);
-
-  if (seleccionada) {
-    return (
-      <PantallaDetallRecepta
-        recepta={seleccionada}
-        onTornar={() => setSeleccionada(null)}
-        guardada={guardades.includes(seleccionada.id)}
-        alternaGuardada={alternaGuardada}
-      />
-    );
-  }
 
   return (
     <Pantalla titol="Receptes">
@@ -110,7 +97,6 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
                 recepta={r}
                 guardada={guardades.includes(r.id)}
                 alternaGuardada={alternaGuardada}
-                onObrir={() => setSeleccionada(r)}
               />
             ))}
 
