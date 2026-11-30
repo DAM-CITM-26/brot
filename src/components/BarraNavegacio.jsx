@@ -1,7 +1,7 @@
 const PESTANYES = [
-  { id: "receptes", etiqueta: "Receptes", icona: "./receptes.svg" },
-  { id: "balanc", etiqueta: "Balanç", icona: "./balanc.svg" },
-  { id: "perfil", etiqueta: "Perfil", icona: "./perfil.svg" },
+  { id: "receptes", etiqueta: "Receptes", icona: `${import.meta.env.BASE_URL}receptes.svg` },
+  { id: "balanc", etiqueta: "Balanç", icona: `${import.meta.env.BASE_URL}balanc.svg` },
+  { id: "perfil", etiqueta: "Perfil", icona: `${import.meta.env.BASE_URL}perfil.svg` },
 ];
 
 export default function BarraNavegacio({ pestanya, setPestanya }) {
@@ -9,10 +9,12 @@ export default function BarraNavegacio({ pestanya, setPestanya }) {
 
   return (
     <nav className="barra">
-      <div
-        className="indicador"
-        style={{ transform: `translateX(${indexActiu * 100}%)` }}
-      />
+      {indexActiu !== -1 && (
+        <div
+          className="indicador"
+          style={{ transform: `translateX(${indexActiu * 100}%)` }}
+        />
+      )}
       {PESTANYES.map((p) => (
         <button
           key={p.id}
