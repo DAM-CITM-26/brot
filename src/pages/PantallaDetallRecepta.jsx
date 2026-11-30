@@ -1,4 +1,5 @@
 import DetallRecepta from "../components/DetallRecepta";
+import MissatgeError from "../components/MissatgeError";
 import { useRecepta } from "../hooks/useRecepta";
 
 // Carrega la recepta per id i, quan la té, la passa a DetallRecepta per pintar-la
@@ -9,7 +10,7 @@ export default function PantallaDetallRecepta({
   alternaGuardada,
   onAfegirDia,
 }) {
-  const { recepta: detall, carregant, error } = useRecepta(recepta.id);
+  const { recepta: detall, carregant, error, reintentar } = useRecepta(recepta.id);
 
   return (
     <div className="pantalla pantalla-detall">
@@ -21,9 +22,19 @@ export default function PantallaDetallRecepta({
 
       <div className="cos cos-detall">
         {carregant && <p>Carregant la recepta…</p>}
-        {!carregant && error && <p>No s'ha pogut carregar la recepta.</p>}
 
-        {!carregant && detall && (
+        {!carregant && error && (
+          <MissatgeError
+            missatge="No s'ha pogut carregar la recepta."
+            onReintentar={reintentar}
+          />
+        )}
+
+        {!carregant && !error && !detall && (
+          <p>No s'ha trobat aquesta recepta.</p>
+        )}
+
+        {!carregant && !error && detall && (
           <DetallRecepta
             recepta={detall}
             guardada={guardada}
