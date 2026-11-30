@@ -1,39 +1,76 @@
-import { useState, useRef } from "react";
+import { useState, useEffect } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
-import MissatgeError from "../components/MissatgeError";
-import { useReceptes } from "../hooks/useReceptes";
-import { useFiltres } from "../hooks/useFiltres";
+import PantallaDetallRecepta from "./PantallaDetallRecepta";
+import { obtenirReceptes, cercarReceptes } from "../data/api";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
-
+ 
 export default function PantallaReceptes({ guardades, alternaGuardada }) {
-  const [cerca, setCerca] = useState("");
-  const [consulta, setConsulta] = useState("");
-  const campCerca = useRef(null);
+  const [cerca, setCerca] = useState("");       // lo que hay escrito en el cuadro
+  const [consulta, setConsulta] = useState(""); // lo que se envió con Enter ("" = lista inicial)
+  const [filtresActius, setFiltresActius] = useState([]);
+  // `clau` indica a qué consulta corresponde la lista
+  const [resultats, setResultats] = useState({ clau: null, llista: [], error: false });
+  const [seleccionada, setSeleccionada] = useState(null);
+ 
+  useEffect(() => {
+    const controller = new AbortController();
 
-  const { filtresActius, alternaFiltre } = useFiltres();
-  const { receptes, carregant, error, reintentar } = useReceptes(consulta);
+    async function carregar() {
+      try {
+        const llista = consulta !== ""
+          ? await cercarReceptes(consulta, controller.signal)
+          : await obtenirReceptes(controller.signal);
+        if (!controller.signal.aborted) {
+          setResultats({ clau: consulta, llista, error: false });
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return; // l'hem cancel·lat nosaltres
+        setResultats({ clau: consulta, llista: [], error: true });
+      }
+    }
+
+    carregar();
+
+    // Si arriba una altra cerca mentre aquesta carrega, cancel·lem l'anterior
+    return () => controller.abort();
+  }, [consulta]);
 
   const enviaCerca = () => setConsulta(cerca.trim().toLowerCase());
-
+ 
   const canviaText = (e) => {
     setCerca(e.target.value);
+    // Si se borra el texto (también con la X del buscador), volvemos a la lista inicial
     if (e.target.value === "") setConsulta("");
   };
+ 
+  const alternaFiltre = (id) => {
+    setFiltresActius((actius) =>
+      actius.includes(id) ? actius.filter((f) => f !== id) : [...actius, id]
+    );
+  };
+ 
+  // Mientras la lista no corresponde a la consulta enviada, estamos cargando
+  const carregant = resultats.clau !== consulta;
+ 
+  // El nombre ya lo filtra la API, aquí solo aplicamos los filtros de los botones
+  const receptesFiltrades = filtrarReceptes(resultats.llista, "", filtresActius);
 
-  function esborrarCerca() {
-    setCerca("");
-    setConsulta("");
-    campCerca.current.focus();
+  if (seleccionada) {
+    return (
+      <PantallaDetallRecepta
+        recepta={seleccionada}
+        onTornar={() => setSeleccionada(null)}
+        guardada={guardades.includes(seleccionada.id)}
+        alternaGuardada={alternaGuardada}
+      />
+    );
   }
-
-  // El nom ja el filtra l'API, aquí només apliquem els botons de filtre
-  const receptesFiltrades = filtrarReceptes(receptes, "", filtresActius);
-
+ 
   return (
     <Pantalla titol="Receptes">
       <div>
-        <div className="buscador">
+        <label className="buscador">
           <svg
             className="buscador-icona"
             viewBox="0 0 24 24"
@@ -49,7 +86,6 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
             <line x1="15.5" y1="15.5" x2="21" y2="21" />
           </svg>
           <input
-            ref={campCerca}
             type="search"
             enterKeyHint="search"
             placeholder="Cerca receptes vegetarianes"
@@ -60,18 +96,8 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
               if (e.key === "Enter") enviaCerca();
             }}
           />
-          {cerca !== "" && (
-            <button
-              type="button"
-              className="buscador-esborrar"
-              onClick={esborrarCerca}
-              aria-label="Esborrar cerca"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-
+        </label>
+ 
         <div className="filtres">
           {FILTRES.map((f) => (
             <button
@@ -85,29 +111,26 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
             </button>
           ))}
         </div>
-
+ 
         <div className="llista">
           {carregant && <p>Carregant receptes…</p>}
-
+ 
           {!carregant &&
-            !error &&
             receptesFiltrades.map((r) => (
               <TargetaRecepta
                 key={r.id}
                 recepta={r}
                 guardada={guardades.includes(r.id)}
                 alternaGuardada={alternaGuardada}
+                onObrir={() => setSeleccionada(r)}
               />
             ))}
-
-          {!carregant && error && (
-            <MissatgeError
-              missatge="No s'han pogut carregar les receptes."
-              onReintentar={reintentar}
-            />
+ 
+          {!carregant && resultats.error && (
+            <p>No s'ha pogut fer la cerca. Torna-ho a provar.</p>
           )}
-
-          {!carregant && !error && receptesFiltrades.length === 0 && (
+ 
+          {!carregant && !resultats.error && receptesFiltrades.length === 0 && (
             <p>No s'ha trobat cap recepta.</p>
           )}
         </div>
@@ -115,3 +138,4 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
     </Pantalla>
   );
 }
+ 
