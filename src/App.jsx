@@ -1,6 +1,5 @@
 import { useState } from "react";
 import "./App.css";
-import "./index.css";
 import BarraNavegacio from "./components/BarraNavegacio";
 import PantallaReceptes from "./pages/PantallaReceptes";
 import PantallaBalanc from "./pages/PantallaBalanc";
