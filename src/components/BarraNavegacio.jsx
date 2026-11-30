@@ -1,9 +1,12 @@
 import { NavLink, useLocation } from "react-router";
+import iconaReceptes from "../assets/receptes.svg";
+import iconaBalanc from "../assets/balanc.svg";
+import iconaPerfil from "../assets/perfil.svg";
 
 const PESTANYES = [
-  { id: "receptes", ruta: "/", etiqueta: "Receptes", icona: `${import.meta.env.BASE_URL}receptes.svg` },
-  { id: "balanc", ruta: "/balanc", etiqueta: "Balanç", icona: `${import.meta.env.BASE_URL}balanc.svg` },
-  { id: "perfil", ruta: "/perfil", etiqueta: "Perfil", icona: `${import.meta.env.BASE_URL}perfil.svg` },
+  { id: "receptes", ruta: "/", etiqueta: "Receptes", icona: iconaReceptes },
+  { id: "balanc", ruta: "/balanc", etiqueta: "Balanç", icona: iconaBalanc },
+  { id: "perfil", ruta: "/perfil", etiqueta: "Perfil", icona: iconaPerfil },
 ];
 
 export default function BarraNavegacio() {
