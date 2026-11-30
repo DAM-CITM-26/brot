@@ -1,12 +1,10 @@
-import { NUTRIENTS } from "../data/nutrients";
+import { NUTRIENTS } from "./nutrients";
  
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";
 const URL_DETALL = "https://api.spoonacular.com/recipes";
 const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
 const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
-const CLAU_CACHE = `brot-receptes-v3-${NUM_RECEPTES}`;
-const CLAU_CACHE_DETALL = "brot-detall-v1-";
  
 // Palabras que, si aparecen en el nombre de un ingrediente, activan la etiqueta
 const FRUITS_SECS = ["almond", "walnut", "hazelnut", "cashew", "pistachio", "pecan", "pine nut", "macadamia"];
@@ -92,40 +90,17 @@ async function demanar(parametres, signal) {
   return dades.results.map(adaptarRecepta);
 }
  
-// ---------- Lista inicial (se guarda en el navegador) ----------
-async function carregar() {
-  const guardades = localStorage.getItem(CLAU_CACHE);
-  if (guardades) return JSON.parse(guardades);
- 
-  const receptes = await demanar(`number=${NUM_RECEPTES}`);
-  localStorage.setItem(CLAU_CACHE, JSON.stringify(receptes));
-  return receptes;
+// ---------- Llista inicial i cerca ----------
+export async function obtenirReceptes(signal) {
+  return demanar(`number=${NUM_RECEPTES}`, signal);
 }
- 
-let peticio = null;
-export function obtenirReceptes() {
-  if (!peticio) {
-    peticio = carregar().catch((error) => {
-      peticio = null; // si falla, la próxima vez se vuelve a intentar
-      throw error;
-    });
-  }
-  return peticio;
-}
- 
-// ---------- Búsqueda (se recuerda mientras la página está abierta) ----------
-const cacheCerques = new Map();
- 
+
 export async function cercarReceptes(text, signal) {
   const clau = text.trim().toLowerCase();
-  if (cacheCerques.has(clau)) return cacheCerques.get(clau);
- 
-  const receptes = await demanar(
+  return demanar(
     `number=${NUM_RESULTATS_CERCA}&query=${encodeURIComponent(clau)}`,
     signal
   );
-  cacheCerques.set(clau, receptes);
-  return receptes;
 }
 
 function netejarResum(html) {
@@ -190,27 +165,12 @@ function adaptarDetall(r) {
   };
 }
 
-const cacheDetalls = new Map();
-
+// ---------- Detall d'una recepta ----------
 export async function obtenirDetallRecepta(id, signal) {
-  if (cacheDetalls.has(id)) return cacheDetalls.get(id);
-
-  const clauLocal = `${CLAU_CACHE_DETALL}${id}`;
-  const guardat = localStorage.getItem(clauLocal);
-  if (guardat) {
-    const detall = JSON.parse(guardat);
-    cacheDetalls.set(id, detall);
-    return detall;
-  }
-
   const url = `${URL_DETALL}/${id}/information?includeNutrition=true&apiKey=${CLAU}`;
   const resposta = await fetch(url, { signal });
+  if (resposta.status === 404) throw new Error("NO_TROBAT");
   if (!resposta.ok) throw new Error(`Error de l'API: ${resposta.status}`);
   const dades = await resposta.json();
-  const detall = adaptarDetall(dades);
-
-  cacheDetalls.set(id, detall);
-  localStorage.setItem(clauLocal, JSON.stringify(detall));
-  return detall;
+  return adaptarDetall(dades);
 }
- 

@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import Pantalla from "../components/Pantalla";
 import TargetaRecepta from "../components/TargetaRecepta";
 import PantallaDetallRecepta from "./PantallaDetallRecepta";
-import { getReceptes } from "../data/receptes";
-import { obtenirReceptes, cercarReceptes } from "../services/receptesApi";
+import { obtenirReceptes, cercarReceptes } from "../data/api";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
  
 export default function PantallaReceptes({ guardades, alternaGuardada }) {
@@ -16,32 +15,27 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
  
   useEffect(() => {
     const controller = new AbortController();
-    const cercantApi = consulta !== "";
- 
-    const peticio = cercantApi
-      ? cercarReceptes(consulta, controller.signal)
-      : obtenirReceptes();
- 
-    peticio
-      .then((llista) => {
+
+    async function carregar() {
+      try {
+        const llista = consulta !== ""
+          ? await cercarReceptes(consulta, controller.signal)
+          : await obtenirReceptes(controller.signal);
         if (!controller.signal.aborted) {
           setResultats({ clau: consulta, llista, error: false });
         }
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return; // la hemos cancelado nosotros
-        console.error(error);
-        setResultats(
-          cercantApi
-            ? { clau: consulta, llista: [], error: true }
-            : { clau: "", llista: getReceptes(), error: false } // plan B local
-        );
-      });
- 
-    // Si se envía otra búsqueda mientras esta carga, cancelamos la anterior
+      } catch (error) {
+        if (error.name === "AbortError") return; // l'hem cancel·lat nosaltres
+        setResultats({ clau: consulta, llista: [], error: true });
+      }
+    }
+
+    carregar();
+
+    // Si arriba una altra cerca mentre aquesta carrega, cancel·lem l'anterior
     return () => controller.abort();
   }, [consulta]);
- 
+
   const enviaCerca = () => setConsulta(cerca.trim().toLowerCase());
  
   const canviaText = (e) => {

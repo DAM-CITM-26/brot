@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { obtenirDetallRecepta } from "../services/receptesApi";
+import { obtenirDetallRecepta } from "../data/api";
 
 const TEXT_ORIGEN = {
   app: "DE L'APP",
@@ -21,16 +21,28 @@ export default function PantallaDetallRecepta({
   const teDetall = Boolean(recepta.ingredients && recepta.passos);
   const [detallApi, setDetallApi] = useState(null);
   const [error, setError] = useState(false);
+  const [noTrobat, setNoTrobat] = useState(false);
   const [racions, setRacions] = useState(recepta.racions || 1);
 
   useEffect(() => {
     if (teDetall) return;
-    obtenirDetallRecepta(recepta.id)
-      .then((d) => {
+
+    const controller = new AbortController();
+
+    async function carregar() {
+      try {
+        const d = await obtenirDetallRecepta(recepta.id, controller.signal);
         setDetallApi(d);
         setRacions(d.racions);
-      })
-      .catch(() => setError(true));
+      } catch (e) {
+        if (e.name === "AbortError") return;
+        if (e.message === "NO_TROBAT") setNoTrobat(true);
+        else setError(true);
+      }
+    }
+
+    carregar();
+    return () => controller.abort();
   }, [recepta.id, teDetall]);
 
   const detall = teDetall ? recepta : detallApi;
@@ -55,8 +67,9 @@ export default function PantallaDetallRecepta({
           {TEXT_ORIGEN[recepta.origen]}
         </span>
 
-        {!detall && !error && <p>Carregant la recepta…</p>}
+        {!detall && !error && !noTrobat && <p>Carregant la recepta…</p>}
         {error && <p>No s'ha pogut carregar la recepta.</p>}
+        {noTrobat && <p>Aquesta recepta no existeix.</p>}
 
         {detall && (
           <>
