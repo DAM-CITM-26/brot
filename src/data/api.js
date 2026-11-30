@@ -1,4 +1,5 @@
 import { NUTRIENTS } from "./nutrients";
+import { obtenirEtiquetes, obtenirAllergens, esFontIode } from "../utils/etiquetes";
  
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";

@@ -1,48 +1,81 @@
-# Dades de l'aplicació
+# Dades i API
 
-De moment les dades del projecte són estàtiques i es guarden en local dins de `src/data/receptes.js` (un array de 10 receptes vegetarianes de prova que es retorna amb `getReceptes()`).
+Les receptes es carreguen des de l'API pública **Spoonacular Food API** (`https://api.spoonacular.com`). Totes les peticions i l'adaptació de dades viuen en un únic fitxer: `src/data/api.js`.
 
-## Estructura d'una recepta
+## Endpoints utilitzats
 
-Cada recepta és un objecte amb aquests camps:
+- **Llista inicial i cerca (`PantallaReceptes`):**
+  - `GET /recipes/complexSearch?diet=vegetarian&addRecipeNutrition=true&number=20` (llista inicial)
+  - `GET /recipes/complexSearch?diet=vegetarian&addRecipeNutrition=true&number=10&query=...` (cerca per nom)
+- **Detall d'una recepta (`PantallaDetallRecepta`):**
+  - `GET /recipes/{id}/information?includeNutrition=true`
 
-- `id` (number): identificador únic de la recepta.
-- `nom` (string): títol de la recepta.
-- `origen` (string): indica d'on prové la recepta. Pot ser `"app"`, `"meves"` o `"comunitat"`.
-- `minuts` (number): temps de preparació en minuts.
-- `racions` (number): nombre de racions.
-- `imatge` (string): ruta de la imatge dins la carpeta `public/`.
-- `etiquetes` (array de strings): llista d'etiquetes per poder filtrar la recepta (`"sense-lactics"`, `"alt-proteines"`, `"sense-fruits-secs"`).
+## Clau de l'API
 
-Exemple:
+La clau es llegeix des de la variable d'entorn `VITE_SPOONACULAR_KEY` definida en un fitxer `.env` local (que no s'ha de pujar a GitHub).
+
+## Model de dades adaptat
+
+`src/data/api.js` transforma la resposta de Spoonacular al format propi de l'app perquè els components no depenguin dels noms de l'API:
+
+### Recepta de la llista
 
 ```js
 {
-  id: 1,
-  nom: "Cigrons amb espinacs",
+  id: 715497,
+  nom: "Berry Banana Breakfast Smoothie",
   origen: "app",
-  minuts: 25,
-  racions: 2,
-  imatge: "./cigrons.png",
-  etiquetes: ["sense-lactics", "alt-proteines", "sense-fruits-secs"],
+  minuts: 5,
+  racions: 1,
+  imatge: "https://...",
+  etiquetes: ["sense-lactics", "sense-fruits-secs"],
+  fontIode: false,
+  nutrients: { ferro: 2.1, zinc: 0.9, ... },
 }
 ```
 
-## Filtres
+### Detall d'una recepta
 
-Els filtres estan definits a `src/utils/filtreReceptes.js` dins la constant `FILTRES`:
+```js
+{
+  id: 715497,
+  nom: "Berry Banana Breakfast Smoothie",
+  origen: "app",
+  imatge: "https://...",
+  descripcio: "Resum breu en text pla...",
+  minutsTotals: 5,
+  minutsPreparacio: 5,
+  minutsCoccio: null,
+  racions: 1,
+  ingredients: [{ id: "9040-0", nom: "banana", quantitat: 1, unitat: "" }],
+  passos: ["Pas 1...", "Pas 2..."],
+  nutricio: { proteines: 12, hidrats: 45, fibra: 6 },
+  allergens: ["Làctics"],
+}
+```
 
-- `sense-lactics`: comprova si `etiquetes` inclou `"sense-lactics"`.
-- `menys-30`: comprova si `minuts < 30`.
-- `alt-proteines`: comprova si `etiquetes` inclou `"alt-proteines"`.
-- `sense-fruits-secs`: comprova si `etiquetes` inclou `"sense-fruits-secs"`.
+## Catàleg de nutrients
 
-Es poden activar diversos filtres alhora i combinar-los amb la cerca per nom.
+`src/data/nutrients.js` defineix els nutrients previstos per al balanç setmanal (`ferro`, `zinc`, `b12`, `vitaminaD`, `calci`, `seleni`, `colina`, `riboflavina`, `proteina`, `iode` i `omega3`), amb la seva unitat, nom a l'API i tipus (`numeric`, `alga` o `suplement`).
 
-## Estat local
+## Estats de càrrega i errors
 
-Ara mateix no hi ha base de dades ni persistència; tot es gestiona amb `useState`:
+Les pantalles que demanen dades a l'API gestionen tres estats:
 
-- `pestanya` (`src/App.jsx`): pestanya activa de la navegació (`"receptes"`, `"balanc"` o `"perfil"`).
-- `cerca` i `filtresActius` (`src/pages/PantallaReceptes.jsx`): text escrit al cercador i llista d'identificadors dels filtres activats. Les receptes es filtren amb la funció pura `filtrarReceptes(receptes, cerca, filtresActius)` de `src/utils/filtreReceptes.js`.
-- `guardada` (`src/components/TargetaRecepta.jsx`): booleà per marcar o desmarcar una recepta com a guardada.
+- **Carregant:** mostra un missatge mentre arriba la resposta.
+- **Error:** mostra el component `MissatgeError` amb el botó **Reintentar** per tornar a fer la petició. Si l'API respon `404` en demanar un detall, es llança `"NO_TROBAT"` per mostrar l'avís de recepta inexistent.
+- **Sense resultats:** quan la petició acaba bé però la llista filtrada queda buida.
+
+## Filtres, etiquetes i càlculs (`src/utils/`)
+
+- `src/utils/filtreReceptes.js`: defineix `FILTRES` (`sense-lactics`, `menys-30`, `alt-proteines`, `sense-fruits-secs`) i la funció pura `filtrarReceptes(receptes, cerca, filtresActius)`.
+- `src/utils/etiquetes.js`: calcula `obtenirEtiquetes`, `obtenirAllergens` i `esFontIode` a partir dels ingredients.
+- `src/utils/racions.js`: funció pura `calcularQuantitat(quantitat, racionsActuals, racionsBase)` per escalar i arrodonir les quantitats d'ingredients.
+
+## Estat local (`src/hooks/`)
+
+No hi ha persistència (`localStorage`) ni `Context` en aquest sprint (arriben al Sprint 3). Tot l'estat viu en custom hooks:
+
+- `useGuardades` (`src/App.jsx`): llista d'`id` de receptes marcades com a guardades, compartida per props entre llista i detall.
+- `useReceptes` i `useFiltres` (`src/pages/PantallaReceptes.jsx`): càrrega/cerca de receptes i filtres activats.
+- `useRecepta` (`src/pages/PantallaDetallRecepta.jsx`) i `useRacions` (`src/components/DetallRecepta.jsx`): càrrega del detall i comptador de racions.

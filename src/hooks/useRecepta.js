@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { obtenirDetallRecepta } from "../services/receptesApi";
+import { obtenirDetallRecepta } from "../data/api";
 
 // Carrega el detall complet d'una recepta concreta a partir del seu id
 export function useRecepta(id) {

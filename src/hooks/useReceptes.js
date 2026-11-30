@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { obtenirReceptes, cercarReceptes } from "../services/receptesApi";
+import { obtenirReceptes, cercarReceptes } from "../data/api";
 
 // Carrega la llista inicial o els resultats d'una cerca des de l'API
 export function useReceptes(consulta) {
