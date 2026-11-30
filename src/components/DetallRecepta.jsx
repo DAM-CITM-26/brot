@@ -43,11 +43,20 @@ export default function DetallRecepta({
       <div className="detall-racions">
         <span>Racions</span>
         <div>
-          <button type="button" onClick={restar} disabled={racions <= 1}>
+          <button
+            type="button"
+            onClick={restar}
+            disabled={racions <= 1}
+            aria-label="Restar una ració"
+          >
             −
           </button>
           <span>{racions}</span>
-          <button type="button" onClick={sumar}>
+          <button
+            type="button"
+            onClick={sumar}
+            aria-label="Sumar una ració"
+          >
             +
           </button>
         </div>
