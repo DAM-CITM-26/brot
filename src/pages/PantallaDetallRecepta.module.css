@@ -1,0 +1,35 @@
+.pantalla {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px;
+  padding-bottom: 110px;
+}
+
+.capcalera {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 16px 24px 12px;
+  background: var(--color-fons);
+  border-bottom: 2px solid var(--color-verd);
+}
+
+.botoTornar {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.cos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 0;
+  gap: 12px;
+}

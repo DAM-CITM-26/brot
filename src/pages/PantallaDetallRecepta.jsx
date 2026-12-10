@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router";
 import DetallRecepta from "../components/DetallRecepta";
 import MissatgeError from "../components/MissatgeError";
 import { useRecepta } from "../hooks/useRecepta";
+import estils from "./PantallaDetallRecepta.module.css";
 
 // Carrega la recepta a partir de l'id de la URL i la passa a DetallRecepta per pintar-la
 export default function PantallaDetallRecepta({ guardades, alternaGuardada }) {
@@ -10,14 +11,14 @@ export default function PantallaDetallRecepta({ guardades, alternaGuardada }) {
   const { recepta: detall, carregant, error, reintentar } = useRecepta(id);
 
   return (
-    <div className="pantalla pantalla-detall">
-      <header className="capcalera capcalera-detall">
-        <button type="button" className="boto-tornar" onClick={() => navigate(-1)}>
+    <div className={estils.pantalla}>
+      <header className={estils.capcalera}>
+        <button type="button" className={estils.botoTornar} onClick={() => navigate(-1)}>
           ‹ Detall de recepta
         </button>
       </header>
 
-      <div className="cos cos-detall">
+      <div className={estils.cos}>
         {carregant && <p>Carregant la recepta…</p>}
 
         {!carregant && error === "NO_TROBAT" && (
