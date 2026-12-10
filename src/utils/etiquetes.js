@@ -10,8 +10,8 @@ const CACAUETS = ["peanut"];
 
 // Comprova si algun ingredient conté alguna paraula de la llista
 export function conteIngredient(ingredients, paraules) {
-  return ingredients.some((ing) =>
-    paraules.some((paraula) => ing.name.toLowerCase().includes(paraula))
+  return ingredients.some((ingredient) =>
+    paraules.some((paraula) => ingredient.name.toLowerCase().includes(paraula))
   );
 }
 

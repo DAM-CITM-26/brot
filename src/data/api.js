@@ -1,67 +1,34 @@
-import { NUTRIENTS } from "./nutrients";
 import { obtenirEtiquetes, obtenirAllergens, esFontIode } from "../utils/etiquetes";
+import { valorTotal, calcularNutrients } from "../utils/nutrients";
  
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";
 const URL_DETALL = "https://api.spoonacular.com/recipes";
-const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
-const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
- 
-// Valor de un nutriente en el total de la receta (por ración)
-function valorTotal(nutrients, nomApi) {
-  const trobat = nutrients.find((n) => n.name === nomApi);
-  return trobat ? trobat.amount : null;
-}
- 
-// Suma un nutriente a través de todos los ingredientes (por ración)
-function sumaIngredients(ingredients, nomApi) {
-  let total = 0;
-  let trobat = false;
-  for (const ing of ingredients) {
-    const n = (ing.nutrients ?? []).find((x) => x.name === nomApi);
-    if (n) {
-      total += n.amount;
-      trobat = true;
-    }
-  }
-  return trobat ? Math.round(total * 100) / 100 : null;
-}
- 
-// Devuelve { ferro: 3, zinc: 1.78, ... } solo con los nutrientes de tipo "numeric"
-function calcularNutrients(nutrition) {
-  const totals = nutrition?.nutrients ?? [];
-  const ingredients = nutrition?.ingredients ?? [];
-  const resultat = {};
-  for (const n of NUTRIENTS) {
-    if (n.tipus === "numeric") {
-      resultat[n.id] = valorTotal(totals, n.api) ?? sumaIngredients(ingredients, n.api);
-    }
-  }
-  return resultat;
-}
- 
-// Traduce una receta de Spoonacular al formato que usa tu app
-function adaptarRecepta(r) {
-  const totals = r.nutrition?.nutrients ?? [];
-  const ingredients = r.nutrition?.ingredients ?? [];
+const NUM_RECEPTES = 20; // receptes de la pantalla inicial
+const NUM_RESULTATS_CERCA = 10; // receptes per cerca (menys = menys punts)
+
+// Tradueix una recepta de Spoonacular al format de l'app
+function adaptarRecepta(recepta) {
+  const totals = recepta.nutrition?.nutrients ?? [];
+  const ingredients = recepta.nutrition?.ingredients ?? [];
  
   const proteines = valorTotal(totals, "Protein") ?? 0;
-  const etiquetes = obtenirEtiquetes(r, proteines, ingredients);
+  const etiquetes = obtenirEtiquetes(recepta, proteines, ingredients);
  
   return {
-    id: r.id,
-    nom: r.title,
+    id: recepta.id,
+    nom: recepta.title,
     origen: "app",
-    minuts: r.readyInMinutes,
-    racions: r.servings,
-    imatge: r.image,
+    minuts: recepta.readyInMinutes,
+    racions: recepta.servings,
+    imatge: recepta.image,
     etiquetes,
-    fontIode: esFontIode(ingredients),              // true si lleva alga
-    nutrients: calcularNutrients(r.nutrition),      // valores por ración
+    fontIode: esFontIode(ingredients), // true si porta alga
+    nutrients: calcularNutrients(recepta.nutrition), // valors per ració
   };
 }
- 
-// Petición común a la API. `parametres` es el trozo que cambia (number, query...)
+
+// Petició comuna a l'API (`parametres` és la part que canvia: number, query...)
 async function demanar(parametres, signal) {
   const url = `${URL_API}?diet=vegetarian&addRecipeNutrition=true&${parametres}&apiKey=${CLAU}`;
   const resposta = await fetch(url, { signal });
@@ -90,17 +57,17 @@ function netejarResum(html) {
   return frases.slice(0, 2).join(" ");
 }
 
-function adaptarDetall(r) {
-  const totals = r.nutrition?.nutrients ?? [];
-  const ingredientsApi = r.extendedIngredients ?? [];
-  const passosApi = (r.analyzedInstructions ?? []).flatMap((bloc) =>
-    (bloc.steps ?? []).map((s) => s.step)
+function adaptarDetall(recepta) {
+  const totals = recepta.nutrition?.nutrients ?? [];
+  const ingredientsApi = recepta.extendedIngredients ?? [];
+  const passosApi = (recepta.analyzedInstructions ?? []).flatMap((bloc) =>
+    (bloc.steps ?? []).map((pas) => pas.step)
   );
   const passos =
     passosApi.length > 0
       ? passosApi
-      : r.instructions
-        ? r.instructions
+      : recepta.instructions
+        ? recepta.instructions
             .replace(/<[^>]+>/g, "\n")
             .split("\n")
             .map((linia) => linia.trim())
@@ -108,20 +75,20 @@ function adaptarDetall(r) {
         : [];
 
   return {
-    id: r.id,
-    nom: r.title,
+    id: recepta.id,
+    nom: recepta.title,
     origen: "app",
-    imatge: r.image,
-    descripcio: netejarResum(r.summary),
-    minutsTotals: r.readyInMinutes ?? null,
-    minutsPreparacio: r.preparationMinutes > 0 ? r.preparationMinutes : null,
-    minutsCoccio: r.cookingMinutes > 0 ? r.cookingMinutes : null,
-    racions: r.servings || 1,
-    ingredients: ingredientsApi.map((ing, index) => ({
-      id: `${ing.id ?? "ing"}-${index}`,
-      nom: ing.nameClean || ing.name || ing.original,
-      quantitat: ing.measures?.metric?.amount ?? ing.amount ?? 0,
-      unitat: ing.measures?.metric?.unitShort || ing.unit || "",
+    imatge: recepta.image,
+    descripcio: netejarResum(recepta.summary),
+    minutsTotals: recepta.readyInMinutes ?? null,
+    minutsPreparacio: recepta.preparationMinutes > 0 ? recepta.preparationMinutes : null,
+    minutsCoccio: recepta.cookingMinutes > 0 ? recepta.cookingMinutes : null,
+    racions: recepta.servings || 1,
+    ingredients: ingredientsApi.map((ingredient, index) => ({
+      id: `${ingredient.id ?? "ing"}-${index}`,
+      nom: ingredient.nameClean || ingredient.name || ingredient.original,
+      quantitat: ingredient.measures?.metric?.amount ?? ingredient.amount ?? 0,
+      unitat: ingredient.measures?.metric?.unitShort || ingredient.unit || "",
     })),
     passos,
     nutricio: {
@@ -129,9 +96,9 @@ function adaptarDetall(r) {
       hidrats: Math.round(valorTotal(totals, "Carbohydrates") ?? 0),
       fibra: Math.round(valorTotal(totals, "Fiber") ?? 0),
     },
-    allergens: obtenirAllergens(r, ingredientsApi),
+    allergens: obtenirAllergens(recepta, ingredientsApi),
     fontIode: esFontIode(ingredientsApi),
-    nutrients: calcularNutrients(r.nutrition),
+    nutrients: calcularNutrients(recepta.nutrition),
   };
 }
 

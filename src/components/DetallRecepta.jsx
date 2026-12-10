@@ -65,11 +65,12 @@ export default function DetallRecepta({
 
       <h2 className="detall-subtitol">Ingredients</h2>
       <ul className="detall-ingredients">
-        {recepta.ingredients.map((ing) => (
-          <li key={ing.id} className="detall-ingredient">
-            <span>{ing.nom}</span>
+        {recepta.ingredients.map((ingredient) => (
+          <li key={ingredient.id} className="detall-ingredient">
+            <span>{ingredient.nom}</span>
             <span>
-              {calcularQuantitat(ing.quantitat, racions, recepta.racions)} {ing.unitat}
+              {calcularQuantitat(ingredient.quantitat, racions, recepta.racions)}{" "}
+              {ingredient.unitat}
             </span>
           </li>
         ))}
@@ -77,8 +78,8 @@ export default function DetallRecepta({
 
       <h2 className="detall-subtitol">Passos</h2>
       <ol className="detall-passos">
-        {recepta.passos.map((pas, i) => (
-          <li key={i}>{pas}</li>
+        {recepta.passos.map((pas, index) => (
+          <li key={index}>{pas}</li>
         ))}
       </ol>
 

@@ -1,6 +1,6 @@
-// tipus: "numeric" = suma de cantidades que da la API
-//        "alga"    = marca sí/no según los ingredientes de la receta
-//        "suplement" = siempre se recomienda suplemento
+// tipus: "numeric"   = suma de quantitats que retorna l'API
+//        "alga"      = marca sí/no segons els ingredients de la recepta
+//        "suplement" = sempre es recomana suplement
 export const NUTRIENTS = [
   { id: "ferro", nom: "Ferro", unitat: "mg", tipus: "numeric", api: "Iron" },
   { id: "zinc", nom: "Zinc", unitat: "mg", tipus: "numeric", api: "Zinc" },
