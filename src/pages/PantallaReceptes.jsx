@@ -4,14 +4,16 @@ import TargetaRecepta from "../components/TargetaRecepta";
 import MissatgeError from "../components/MissatgeError";
 import { useReceptes } from "../hooks/useReceptes";
 import { useFiltres } from "../hooks/useFiltres";
+import { useBrot } from "../context/BrotContext";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
 import estils from "./PantallaReceptes.module.css";
 
-export default function PantallaReceptes({ guardades, alternaGuardada }) {
+export default function PantallaReceptes() {
   const [cerca, setCerca] = useState("");
   const [consulta, setConsulta] = useState("");
   const campCerca = useRef(null);
 
+  const { guardades, alternaGuardada } = useBrot();
   const { filtresActius, alternaFiltre } = useFiltres();
   const { receptes, carregant, error, reintentar } = useReceptes(consulta);
 
