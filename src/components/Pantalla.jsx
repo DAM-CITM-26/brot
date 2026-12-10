@@ -1,10 +1,12 @@
+import estils from "./Pantalla.module.css";
+
 export default function Pantalla({ titol, children }) {
   return (
-    <div className="pantalla">
-      <header className="capcalera">
-        <h1 className="titol">{titol}</h1>
+    <div className={estils.pantalla}>
+      <header className={estils.capcalera}>
+        <h1 className={estils.titol}>{titol}</h1>
       </header>
-      <div className="cos">{children}</div>
+      <div className={estils.cos}>{children}</div>
     </div>
   );
 }
