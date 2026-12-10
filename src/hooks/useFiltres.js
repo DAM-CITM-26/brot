@@ -7,7 +7,7 @@ export function useFiltres() {
   function alternaFiltre(id) {
     setFiltresActius((actius) =>
       actius.includes(id)
-        ? actius.filter((f) => f !== id)
+        ? actius.filter((filtreId) => filtreId !== id)
         : [...actius, id]
     );
   }

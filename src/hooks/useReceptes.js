@@ -6,7 +6,7 @@ export function useReceptes(consulta) {
   const [receptes, setReceptes] = useState([]);
   const [carregant, setCarregant] = useState(true);
   const [error, setError] = useState(null);
-  const [intento, setIntento] = useState(0);
+  const [intent, setIntent] = useState(0);
 
   useEffect(() => {
     let cancelat = false;
@@ -21,8 +21,8 @@ export function useReceptes(consulta) {
           : await obtenirReceptes();
 
         if (!cancelat) setReceptes(llista);
-      } catch (e) {
-        if (!cancelat) setError(e.message);
+      } catch (errorApi) {
+        if (!cancelat) setError(errorApi.message);
       } finally {
         if (!cancelat) setCarregant(false);
       }
@@ -33,10 +33,10 @@ export function useReceptes(consulta) {
     return () => {
       cancelat = true;
     };
-  }, [consulta, intento]);
+  }, [consulta, intent]);
 
   function reintentar() {
-    setIntento((prev) => prev + 1);
+    setIntent((anterior) => anterior + 1);
   }
 
   return { receptes, carregant, error, reintentar };

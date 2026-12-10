@@ -16,9 +16,9 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
 
   const enviaCerca = () => setConsulta(cerca.trim().toLowerCase());
 
-  const canviaText = (e) => {
-    setCerca(e.target.value);
-    if (e.target.value === "") setConsulta("");
+  const canviaText = (event) => {
+    setCerca(event.target.value);
+    if (event.target.value === "") setConsulta("");
   };
 
   function esborrarCerca() {
@@ -56,8 +56,8 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
             aria-label="Cerca receptes vegetarianes"
             value={cerca}
             onChange={canviaText}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") enviaCerca();
+            onKeyDown={(event) => {
+              if (event.key === "Enter") enviaCerca();
             }}
           />
           {cerca !== "" && (
@@ -73,15 +73,15 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
         </div>
 
         <div className="filtres">
-          {FILTRES.map((f) => (
+          {FILTRES.map((filtre) => (
             <button
-              key={f.id}
+              key={filtre.id}
               type="button"
-              className={`filtre ${filtresActius.includes(f.id) ? "filtre-actiu" : ""}`}
-              onClick={() => alternaFiltre(f.id)}
-              aria-pressed={filtresActius.includes(f.id)}
+              className={`filtre ${filtresActius.includes(filtre.id) ? "filtre-actiu" : ""}`}
+              onClick={() => alternaFiltre(filtre.id)}
+              aria-pressed={filtresActius.includes(filtre.id)}
             >
-              {f.text}
+              {filtre.text}
             </button>
           ))}
         </div>
@@ -91,11 +91,11 @@ export default function PantallaReceptes({ guardades, alternaGuardada }) {
 
           {!carregant &&
             !error &&
-            receptesFiltrades.map((r) => (
+            receptesFiltrades.map((recepta) => (
               <TargetaRecepta
-                key={r.id}
-                recepta={r}
-                guardada={guardades.includes(r.id)}
+                key={recepta.id}
+                recepta={recepta}
+                guardada={guardades.includes(recepta.id)}
                 alternaGuardada={alternaGuardada}
               />
             ))}

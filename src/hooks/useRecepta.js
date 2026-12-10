@@ -6,7 +6,7 @@ export function useRecepta(id) {
   const [recepta, setRecepta] = useState(null);
   const [carregant, setCarregant] = useState(true);
   const [error, setError] = useState(null);
-  const [intento, setIntento] = useState(0);
+  const [intent, setIntent] = useState(0);
 
   useEffect(() => {
     let cancelat = false;
@@ -18,8 +18,8 @@ export function useRecepta(id) {
       try {
         const detall = await obtenirDetallRecepta(id);
         if (!cancelat) setRecepta(detall);
-      } catch (e) {
-        if (!cancelat) setError(e.message);
+      } catch (errorApi) {
+        if (!cancelat) setError(errorApi.message);
       } finally {
         if (!cancelat) setCarregant(false);
       }
@@ -30,10 +30,10 @@ export function useRecepta(id) {
     return () => {
       cancelat = true;
     };
-  }, [id, intento]);
+  }, [id, intent]);
 
   function reintentar() {
-    setIntento((prev) => prev + 1);
+    setIntent((anterior) => anterior + 1);
   }
 
   return { recepta, carregant, error, reintentar };
