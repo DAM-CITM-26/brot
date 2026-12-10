@@ -7,7 +7,7 @@ export function useGuardades() {
   function alternaGuardada(id) {
     setGuardades((actuals) =>
       actuals.includes(id)
-        ? actuals.filter((g) => g !== id)
+        ? actuals.filter((guardadaId) => guardadaId !== id)
         : [...actuals, id]
     );
   }

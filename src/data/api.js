@@ -8,23 +8,23 @@ const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
 const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
  
 // Traduce una receta de Spoonacular al formato que usa tu app
-function adaptarRecepta(r) {
-  const totals = r.nutrition?.nutrients ?? [];
-  const ingredients = r.nutrition?.ingredients ?? [];
+function adaptarRecepta(recepta) {
+  const totals = recepta.nutrition?.nutrients ?? [];
+  const ingredients = recepta.nutrition?.ingredients ?? [];
  
   const proteines = valorTotal(totals, "Protein") ?? 0;
-  const etiquetes = obtenirEtiquetes(r, proteines, ingredients);
+  const etiquetes = obtenirEtiquetes(recepta, proteines, ingredients);
  
   return {
-    id: r.id,
-    nom: r.title,
+    id: recepta.id,
+    nom: recepta.title,
     origen: "app",
-    minuts: r.readyInMinutes,
-    racions: r.servings,
-    imatge: r.image,
+    minuts: recepta.readyInMinutes,
+    racions: recepta.servings,
+    imatge: recepta.image,
     etiquetes,
     fontIode: esFontIode(ingredients),              // true si lleva alga
-    nutrients: calcularNutrients(r.nutrition),      // valores por ración
+    nutrients: calcularNutrients(recepta.nutrition),      // valores por ración
   };
 }
  
@@ -57,17 +57,17 @@ function netejarResum(html) {
   return frases.slice(0, 2).join(" ");
 }
 
-function adaptarDetall(r) {
-  const totals = r.nutrition?.nutrients ?? [];
-  const ingredientsApi = r.extendedIngredients ?? [];
-  const passosApi = (r.analyzedInstructions ?? []).flatMap((bloc) =>
-    (bloc.steps ?? []).map((s) => s.step)
+function adaptarDetall(recepta) {
+  const totals = recepta.nutrition?.nutrients ?? [];
+  const ingredientsApi = recepta.extendedIngredients ?? [];
+  const passosApi = (recepta.analyzedInstructions ?? []).flatMap((bloc) =>
+    (bloc.steps ?? []).map((pas) => pas.step)
   );
   const passos =
     passosApi.length > 0
       ? passosApi
-      : r.instructions
-        ? r.instructions
+      : recepta.instructions
+        ? recepta.instructions
             .replace(/<[^>]+>/g, "\n")
             .split("\n")
             .map((linia) => linia.trim())
@@ -75,20 +75,20 @@ function adaptarDetall(r) {
         : [];
 
   return {
-    id: r.id,
-    nom: r.title,
+    id: recepta.id,
+    nom: recepta.title,
     origen: "app",
-    imatge: r.image,
-    descripcio: netejarResum(r.summary),
-    minutsTotals: r.readyInMinutes ?? null,
-    minutsPreparacio: r.preparationMinutes > 0 ? r.preparationMinutes : null,
-    minutsCoccio: r.cookingMinutes > 0 ? r.cookingMinutes : null,
-    racions: r.servings || 1,
-    ingredients: ingredientsApi.map((ing, index) => ({
-      id: `${ing.id ?? "ing"}-${index}`,
-      nom: ing.nameClean || ing.name || ing.original,
-      quantitat: ing.measures?.metric?.amount ?? ing.amount ?? 0,
-      unitat: ing.measures?.metric?.unitShort || ing.unit || "",
+    imatge: recepta.image,
+    descripcio: netejarResum(recepta.summary),
+    minutsTotals: recepta.readyInMinutes ?? null,
+    minutsPreparacio: recepta.preparationMinutes > 0 ? recepta.preparationMinutes : null,
+    minutsCoccio: recepta.cookingMinutes > 0 ? recepta.cookingMinutes : null,
+    racions: recepta.servings || 1,
+    ingredients: ingredientsApi.map((ingredient, index) => ({
+      id: `${ingredient.id ?? "ing"}-${index}`,
+      nom: ingredient.nameClean || ingredient.name || ingredient.original,
+      quantitat: ingredient.measures?.metric?.amount ?? ingredient.amount ?? 0,
+      unitat: ingredient.measures?.metric?.unitShort || ingredient.unit || "",
     })),
     passos,
     nutricio: {
@@ -96,7 +96,7 @@ function adaptarDetall(r) {
       hidrats: Math.round(valorTotal(totals, "Carbohydrates") ?? 0),
       fibra: Math.round(valorTotal(totals, "Fiber") ?? 0),
     },
-    allergens: obtenirAllergens(r, ingredientsApi),
+    allergens: obtenirAllergens(recepta, ingredientsApi),
   };
 }
 

@@ -11,8 +11,10 @@ const PESTANYES = [
 
 export default function BarraNavegacio() {
   const { pathname } = useLocation();
-  const pestanya = pathname.split("/")[1] || "receptes";
-  const indexActiu = PESTANYES.findIndex((p) => p.id === pestanya);
+  const pestanyaActiva = pathname.split("/")[1] || "receptes";
+  const indexActiu = PESTANYES.findIndex(
+    (pestanya) => pestanya.id === pestanyaActiva
+  );
 
   return (
     <nav className="barra">
@@ -22,10 +24,10 @@ export default function BarraNavegacio() {
           style={{ transform: `translateX(${indexActiu * 100}%)` }}
         />
       )}
-      {PESTANYES.map((p) => (
-        <NavLink key={p.id} to={p.ruta} className="pestanya">
-          <img src={p.icona} alt="" className="icona" />
-          <span>{p.etiqueta}</span>
+      {PESTANYES.map((pestanya) => (
+        <NavLink key={pestanya.id} to={pestanya.ruta} className="pestanya">
+          <img src={pestanya.icona} alt="" className="icona" />
+          <span>{pestanya.etiqueta}</span>
         </NavLink>
       ))}
     </nav>
