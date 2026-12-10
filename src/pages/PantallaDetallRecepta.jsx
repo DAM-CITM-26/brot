@@ -2,11 +2,13 @@ import { useParams, useNavigate } from "react-router";
 import DetallRecepta from "../components/DetallRecepta";
 import MissatgeError from "../components/MissatgeError";
 import { useRecepta } from "../hooks/useRecepta";
+import { useBrot } from "../context/BrotContext";
 
 // Carrega la recepta a partir de l'id de la URL i la passa a DetallRecepta per pintar-la
-export default function PantallaDetallRecepta({ guardades, alternaGuardada }) {
+export default function PantallaDetallRecepta() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { guardades, alternaGuardada } = useBrot();
   const { recepta: detall, carregant, error, reintentar } = useRecepta(id);
 
   return (
