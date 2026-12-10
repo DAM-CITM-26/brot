@@ -2,6 +2,7 @@ import { NavLink, useLocation } from "react-router";
 import iconaReceptes from "../assets/receptes.svg";
 import iconaBalanc from "../assets/balanc.svg";
 import iconaPerfil from "../assets/perfil.svg";
+import estils from "./BarraNavegacio.module.css";
 
 const PESTANYES = [
   { id: "receptes", ruta: "/", etiqueta: "Receptes", icona: iconaReceptes },
@@ -17,16 +18,16 @@ export default function BarraNavegacio() {
   );
 
   return (
-    <nav className="barra">
+    <nav className={estils.barra}>
       {indexActiu !== -1 && (
         <div
-          className="indicador"
+          className={estils.indicador}
           style={{ transform: `translateX(${indexActiu * 100}%)` }}
         />
       )}
       {PESTANYES.map((pestanya) => (
-        <NavLink key={pestanya.id} to={pestanya.ruta} className="pestanya">
-          <img src={pestanya.icona} alt="" className="icona" />
+        <NavLink key={pestanya.id} to={pestanya.ruta} className={estils.pestanya}>
+          <img src={pestanya.icona} alt="" className={estils.icona} />
           <span>{pestanya.etiqueta}</span>
         </NavLink>
       ))}

@@ -1,5 +1,21 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700&display=swap");
 
+:root {
+  --color-fons: #F1F6F2;
+  --color-text: #242424;
+  --color-blanc: #FFFFFF;
+  --color-verd: #C0D9C2;
+  --color-verd-actiu: #B7D0B9;
+  --color-verd-suau: #E3EDE5;
+  --color-verd-fons-imatge: #DDE9DF;
+  --color-verd-fosc: #1F3A28;
+  --color-rosa: #9D5166;
+  --color-rosa-fosc: #5B1A2E;
+  --color-rosa-icona: #4C1223;
+  --color-rosa-suau: #FCEEF2;
+  --color-rosa-vora: #E8C5CF;
+}
+
 *,
 *::before,
 *::after {
@@ -19,8 +35,8 @@ html {
 }
 
 body {
-  background: #F1F6F2;
-  color: #242424;
+  background: var(--color-fons);
+  color: var(--color-text);
   font-family: "Inter", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;

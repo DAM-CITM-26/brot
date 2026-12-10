@@ -6,6 +6,7 @@ import { useReceptes } from "../hooks/useReceptes";
 import { useFiltres } from "../hooks/useFiltres";
 import { useBrot } from "../context/BrotContext";
 import { FILTRES, filtrarReceptes } from "../utils/filtreReceptes";
+import estils from "./PantallaReceptes.module.css";
 
 export default function PantallaReceptes() {
   const [cerca, setCerca] = useState("");
@@ -35,9 +36,9 @@ export default function PantallaReceptes() {
   return (
     <Pantalla titol="Receptes">
       <div>
-        <div className="buscador">
+        <div className={estils.buscador}>
           <svg
-            className="buscador-icona"
+            className={estils.buscadorIcona}
             viewBox="0 0 24 24"
             width="24"
             height="24"
@@ -65,7 +66,7 @@ export default function PantallaReceptes() {
           {cerca !== "" && (
             <button
               type="button"
-              className="buscador-esborrar"
+              className={estils.buscadorEsborrar}
               onClick={esborrarCerca}
               aria-label="Esborrar cerca"
             >
@@ -74,12 +75,12 @@ export default function PantallaReceptes() {
           )}
         </div>
 
-        <div className="filtres">
+        <div className={estils.filtres}>
           {FILTRES.map((filtre) => (
             <button
               key={filtre.id}
               type="button"
-              className={`filtre ${filtresActius.includes(filtre.id) ? "filtre-actiu" : ""}`}
+              className={`${estils.filtre} ${filtresActius.includes(filtre.id) ? estils.filtreActiu : ""}`}
               onClick={() => alternaFiltre(filtre.id)}
               aria-pressed={filtresActius.includes(filtre.id)}
             >
@@ -88,7 +89,7 @@ export default function PantallaReceptes() {
           ))}
         </div>
 
-        <div className="llista">
+        <div className={estils.llista}>
           {carregant && <p>Carregant receptes…</p>}
 
           {!carregant &&

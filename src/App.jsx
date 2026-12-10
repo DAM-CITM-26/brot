@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router";
-import "./App.css";
 import Layout from "./components/Layout";
 import Pantalla from "./components/Pantalla";
 import PantallaReceptes from "./pages/PantallaReceptes";
