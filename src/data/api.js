@@ -4,10 +4,10 @@ import { valorTotal, calcularNutrients } from "../utils/nutrients";
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";
 const URL_DETALL = "https://api.spoonacular.com/recipes";
-const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
-const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
- 
-// Traduce una receta de Spoonacular al formato que usa tu app
+const NUM_RECEPTES = 20; // receptes de la pantalla inicial
+const NUM_RESULTATS_CERCA = 10; // receptes per cerca (menys = menys punts)
+
+// Tradueix una recepta de Spoonacular al format de l'app
 function adaptarRecepta(recepta) {
   const totals = recepta.nutrition?.nutrients ?? [];
   const ingredients = recepta.nutrition?.ingredients ?? [];
@@ -23,12 +23,12 @@ function adaptarRecepta(recepta) {
     racions: recepta.servings,
     imatge: recepta.image,
     etiquetes,
-    fontIode: esFontIode(ingredients),              // true si lleva alga
-    nutrients: calcularNutrients(recepta.nutrition),      // valores por ración
+    fontIode: esFontIode(ingredients), // true si porta alga
+    nutrients: calcularNutrients(recepta.nutrition), // valors per ració
   };
 }
- 
-// Petición común a la API. `parametres` es el trozo que cambia (number, query...)
+
+// Petició comuna a l'API (`parametres` és la part que canvia: number, query...)
 async function demanar(parametres, signal) {
   const url = `${URL_API}?diet=vegetarian&addRecipeNutrition=true&${parametres}&apiKey=${CLAU}`;
   const resposta = await fetch(url, { signal });
