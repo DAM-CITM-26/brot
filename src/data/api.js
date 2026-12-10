@@ -1,44 +1,11 @@
-import { NUTRIENTS } from "./nutrients";
 import { obtenirEtiquetes, obtenirAllergens, esFontIode } from "../utils/etiquetes";
+import { valorTotal, calcularNutrients } from "../utils/nutrients";
  
 const CLAU = import.meta.env.VITE_SPOONACULAR_KEY;
 const URL_API = "https://api.spoonacular.com/recipes/complexSearch";
 const URL_DETALL = "https://api.spoonacular.com/recipes";
 const NUM_RECEPTES = 20;        // recetas de la pantalla inicial
 const NUM_RESULTATS_CERCA = 10; // recetas por búsqueda (menos = menos puntos)
- 
-// Valor de un nutriente en el total de la receta (por ración)
-function valorTotal(nutrients, nomApi) {
-  const trobat = nutrients.find((n) => n.name === nomApi);
-  return trobat ? trobat.amount : null;
-}
- 
-// Suma un nutriente a través de todos los ingredientes (por ración)
-function sumaIngredients(ingredients, nomApi) {
-  let total = 0;
-  let trobat = false;
-  for (const ing of ingredients) {
-    const n = (ing.nutrients ?? []).find((x) => x.name === nomApi);
-    if (n) {
-      total += n.amount;
-      trobat = true;
-    }
-  }
-  return trobat ? Math.round(total * 100) / 100 : null;
-}
- 
-// Devuelve { ferro: 3, zinc: 1.78, ... } solo con los nutrientes de tipo "numeric"
-function calcularNutrients(nutrition) {
-  const totals = nutrition?.nutrients ?? [];
-  const ingredients = nutrition?.ingredients ?? [];
-  const resultat = {};
-  for (const n of NUTRIENTS) {
-    if (n.tipus === "numeric") {
-      resultat[n.id] = valorTotal(totals, n.api) ?? sumaIngredients(ingredients, n.api);
-    }
-  }
-  return resultat;
-}
  
 // Traduce una receta de Spoonacular al formato que usa tu app
 function adaptarRecepta(r) {
