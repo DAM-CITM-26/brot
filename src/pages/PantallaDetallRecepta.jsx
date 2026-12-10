@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import DetallRecepta from "../components/DetallRecepta";
 import MissatgeError from "../components/MissatgeError";
@@ -8,8 +9,20 @@ import { useBrot } from "../context/BrotContext";
 export default function PantallaDetallRecepta() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { guardades, alternaGuardada } = useBrot();
+  const { guardades, alternaGuardada, afegirRegistre } = useBrot();
   const { recepta: detall, carregant, error, reintentar } = useRecepta(id);
+  const [afegit, setAfegit] = useState(false);
+
+  useEffect(() => {
+    if (!afegit) return;
+    const temporitzador = setTimeout(() => setAfegit(false), 3000);
+    return () => clearTimeout(temporitzador);
+  }, [afegit]);
+
+  function gestionarAfegirDia(recepta, racions) {
+    afegirRegistre(recepta, racions);
+    setAfegit(true);
+  }
 
   return (
     <div className="pantalla pantalla-detall">
@@ -38,6 +51,8 @@ export default function PantallaDetallRecepta() {
             recepta={detall}
             guardada={guardades.includes(detall.id)}
             alternaGuardada={alternaGuardada}
+            onAfegirDia={gestionarAfegirDia}
+            afegit={afegit}
           />
         )}
       </div>

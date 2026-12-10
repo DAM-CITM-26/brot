@@ -423,6 +423,16 @@
   color: #fff;
 }
 
+.detall-confirmacio {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #C0D9C2;
+  color: #242424;
+  font-size: 14px;
+  text-align: center;
+}
+
 .detall-boto-secundari {
   border: 1px solid #E8C5CF;
   background: #fff;

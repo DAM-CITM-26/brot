@@ -13,6 +13,7 @@ export default function DetallRecepta({
   guardada,
   alternaGuardada,
   onAfegirDia,
+  afegit,
 }) {
   const { racions, sumar, restar } = useRacions(recepta.racions || 1);
 
@@ -116,6 +117,11 @@ export default function DetallRecepta({
       >
         Afegir al dia menjat
       </button>
+      {afegit && (
+        <p className="detall-confirmacio" role="status">
+          Afegit als àpats d&apos;avui.
+        </p>
+      )}
       <button
         type="button"
         className="detall-boto-secundari"

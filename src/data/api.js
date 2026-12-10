@@ -130,6 +130,8 @@ function adaptarDetall(r) {
       fibra: Math.round(valorTotal(totals, "Fiber") ?? 0),
     },
     allergens: obtenirAllergens(r, ingredientsApi),
+    fontIode: esFontIode(ingredientsApi),
+    nutrients: calcularNutrients(r.nutrition),
   };
 }
 
