@@ -20,6 +20,15 @@ export default function PantallaPerfil() {
           </span>
         </Link>
 
+        <Link to="/perfil/propies" className={estils.fila}>
+          <span className={estils.iconaFila} aria-hidden="true">📓</span>
+          <span className={estils.textFila}>
+            <strong>Receptes pròpies</strong>
+            <span>Consulta, edita o elimina les teves receptes</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+
         <Link to="/perfil/guardades" className={estils.fila}>
           <span className={estils.iconaFila} aria-hidden="true">🔖</span>
           <span className={estils.textFila}>
