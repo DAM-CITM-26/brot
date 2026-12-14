@@ -1,0 +1,6 @@
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 80px 24px 110px;
+}

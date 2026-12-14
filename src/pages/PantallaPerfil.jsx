@@ -1,83 +1,33 @@
+import { Link } from "react-router";
 import Pantalla from "../components/Pantalla";
 import { useBrot } from "../context/BrotContext";
-import { SITUACIONS, TAULES, obtenirTaula } from "../utils/objectius";
-import { VITAMINES, VITAMINES_PER_DEFECTE } from "../data/vitamines";
+import iconaPerfil from "../assets/perfil.svg";
 import estils from "./PantallaPerfil.module.css";
 
 export default function PantallaPerfil() {
-  const { perfil, actualitzarPerfil } = useBrot();
-  const triades = perfil.vitamines ?? VITAMINES_PER_DEFECTE;
-
-  const taula = obtenirTaula(perfil);
-
-  function canviarFrequencia(id, frequencia) {
-    actualitzarPerfil({ frequencies: { ...perfil.frequencies, [id]: frequencia } });
-  }
-
-  function alternar(id) {
-    const vitamines = triades.includes(id)
-      ? triades.filter((triada) => triada !== id)
-      : [...triades, id];
-    actualitzarPerfil({ vitamines });
-  }
+  const { perfil } = useBrot();
 
   return (
     <Pantalla titol="Perfil">
-      <div className={estils.formulari}>
-        <label className={estils.camp}>
-          Perfil
-          <select value={taula} onChange={(e) => actualitzarPerfil({ taula: e.target.value })}>
-            {TAULES.map((t) => (
-              <option key={t.id} value={t.id}>{t.nom}</option>
-            ))}
-          </select>
-        </label>
+      <div className={estils.contingut}>
+        <Link to="/perfil/dades" className={estils.targeta}>
+          <span className={estils.foto}>
+            <img src={iconaPerfil} alt="" />
+          </span>
+          <span>
+            <strong className={estils.nom}>{perfil.nom || "El teu nom"}</strong>
+            <span className={estils.correu}>{perfil.correu || "Afegeix les teves dades"}</span>
+          </span>
+        </Link>
 
-        {(taula === "A" || taula === "B") && (
-          <label className={estils.camp}>
-            Situació
-            <select value={perfil.situacio} onChange={(e) => actualitzarPerfil({ situacio: e.target.value })}>
-              {SITUACIONS.map((s) => (
-                <option key={s.id} value={s.id}>{s.nom}</option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        <label className={estils.camp}>
-          Pes (kg)
-          <input
-            type="number"
-            min="30"
-            max="250"
-            value={perfil.pes ?? ""}
-            onChange={(e) => actualitzarPerfil({ pes: e.target.value })}
-          />
-        </label>
-
-        <fieldset className={estils.grup}>
-          <legend>Suplements que vull controlar</legend>
-          {VITAMINES.map((vitamina) => (
-            <div key={vitamina.id} className={estils.opcio}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={triades.includes(vitamina.id)}
-                  onChange={() => alternar(vitamina.id)}
-                />{" "}
-                {vitamina.nom}
-              </label>
-              <select
-                aria-label={`Freqüència de ${vitamina.nom}`}
-                value={perfil.frequencies?.[vitamina.id] ?? "setmanal"}
-                onChange={(e) => canviarFrequencia(vitamina.id, e.target.value)}
-              >
-                <option value="setmanal">Setmanal</option>
-                <option value="diaria">Diària</option>
-              </select>
-            </div>
-          ))}
-        </fieldset>
+        <Link to="/perfil/guardades" className={estils.fila}>
+          <span className={estils.iconaFila} aria-hidden="true">🔖</span>
+          <span className={estils.textFila}>
+            <strong>Totes les receptes guardades</strong>
+            <span>Receptes que has marcat per consultar després</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
       </div>
     </Pantalla>
   );
