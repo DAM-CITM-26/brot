@@ -87,6 +87,30 @@
   color: var(--color-rosa-fosc);
 }
 
+.grup .camp select {
+  background: var(--color-fons);
+}
+
+.avis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--color-rosa-suau);
+  color: var(--color-rosa-fosc);
+}
+
+.guardar {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-rosa);
+  color: var(--color-blanc);
+  font: inherit;
+  font-size: 15px;
+}
+
 .fila {
   display: grid;
   grid-template-columns: 1fr 1fr;

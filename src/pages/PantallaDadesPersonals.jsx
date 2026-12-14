@@ -166,6 +166,40 @@ export default function PantallaDadesPersonals() {
             </button>
           ))}
         </div>
+
+        <h2 className={estils.subtitol}>Consentiment i avís</h2>
+
+        <div className={estils.grup}>
+          <strong>Consentiment explícit</strong>
+          <p className={estils.ajuda}>
+            Accepto que les dades de salut es tractin per personalitzar el balanç
+            setmanal orientatiu. Entenc que aquesta eina no és diagnòstica i no
+            substitueix l'avaluació professional.
+          </p>
+          <label className={estils.camp}>
+            <select
+              aria-label="Consentiment explícit"
+              value={perfil.consentiment ? "si" : "no"}
+              onChange={(e) => actualitzarPerfil({ consentiment: e.target.value === "si" })}
+            >
+              <option value="no">No accepto</option>
+              <option value="si">Accepto</option>
+            </select>
+          </label>
+        </div>
+
+        <div className={estils.avis}>
+          <strong>Avís orientatiu</strong>
+          <p className={estils.ajuda}>
+            El balanç és orientatiu. Les DRV varien per sexe, edat, embaràs,
+            lactància i altres factors. Si tens dubtes, consulta un professional
+            de la salut.
+          </p>
+        </div>
+
+        <button type="button" className={estils.guardar} onClick={() => navigate("/perfil")}>
+          Guardar dades
+        </button>
       </div>
     </div>
   );
