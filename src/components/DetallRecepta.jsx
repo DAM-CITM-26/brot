@@ -1,12 +1,7 @@
 import { useRacions } from "../hooks/useRacions";
 import { calcularQuantitat } from "../utils/racions";
+import { TEXT_ORIGEN } from "../utils/origen";
 import estils from "./DetallRecepta.module.css";
-
-const TEXT_ORIGEN = {
-  app: "DE L'APP",
-  meves: "MEVES",
-  comunitat: "COMUNITAT",
-};
 
 // Només pinta el contingut d'una recepta quan ja s'ha carregat
 export default function DetallRecepta({
@@ -115,9 +110,9 @@ export default function DetallRecepta({
       <button
         type="button"
         className={estils.botoPrincipal}
-        onClick={() => onAfegirDia?.(recepta, racions)}
+        onClick={() => onAfegirDia?.(recepta, 1)}
       >
-        Afegir al dia menjat
+        Afegir al dia menjat (1 ració)
       </button>
       {afegit && (
         <p className={estils.confirmacio} role="status">

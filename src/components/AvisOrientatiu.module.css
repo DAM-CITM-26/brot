@@ -1,0 +1,11 @@
+.avis {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-rosa-suau);
+  color: var(--color-rosa-fosc);
+  font-size: 14px;
+}
+
+.avis p {
+  font-size: 12px;
+}

@@ -4,6 +4,7 @@ import Pantalla from "./components/Pantalla";
 import PantallaReceptes from "./pages/PantallaReceptes";
 import PantallaDetallRecepta from "./pages/PantallaDetallRecepta";
 import PantallaBalanc from "./pages/PantallaBalanc";
+import PantallaApatsRegistrats from "./pages/PantallaApatsRegistrats";
 import PantallaPerfil from "./pages/PantallaPerfil";
 
 export default function App() {
@@ -23,6 +24,8 @@ export default function App() {
           }
         />
       </Route>
+      {/* Fora del Layout: sense barra de navegació */}
+      <Route path="/balanc/apats" element={<PantallaApatsRegistrats />} />
     </Routes>
   );
 }

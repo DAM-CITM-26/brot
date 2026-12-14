@@ -1,0 +1,39 @@
+.caixa {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--color-blanc);
+}
+
+.nom {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.barra {
+  position: relative;
+  height: 10px;
+  margin: 22px 12px 22px 0;
+  border-radius: 999px;
+  background: var(--color-rosa-suau);
+}
+
+.ple {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-rosa);
+  transition: width 0.4s;
+}
+
+.pastanaga {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 44px;
+  transform: translate(-50%, -55%);
+  transition: left 0.4s;
+}
+
+.estat {
+  font-size: 12px;
+  color: #5f5f5f;
+}
