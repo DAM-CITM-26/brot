@@ -1,0 +1,47 @@
+.pantalla {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 80px 24px 110px;
+}
+
+.grup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--color-blanc);
+}
+
+.grup legend {
+  float: left;
+  font-weight: 500;
+}
+
+.opcio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.formulari {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.camp {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.camp select,
+.camp input {
+  padding: 10px;
+  font: inherit;
+}
