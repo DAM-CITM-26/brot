@@ -5,6 +5,8 @@ import { SITUACIONS, TAULES, obtenirTaula } from "../utils/objectius";
 import { VITAMINES, VITAMINES_PER_DEFECTE } from "../data/vitamines";
 import estils from "./PantallaDadesPersonals.module.css";
 
+const ALLERGIES = ["Gluten", "Soja", "Fruits secs", "Sèsam", "Cacauets", "Altres"];
+
 export default function PantallaDadesPersonals() {
   const navigate = useNavigate();
   const { perfil, actualitzarPerfil } = useBrot();
@@ -23,11 +25,27 @@ export default function PantallaDadesPersonals() {
     actualitzarPerfil({ vitamines });
   }
 
+  const allergies = perfil.allergies ?? [];
+
+  function alternarAllergia(nom) {
+    actualitzarPerfil({
+      allergies: allergies.includes(nom)
+        ? allergies.filter((a) => a !== nom)
+        : [...allergies, nom],
+    });
+  }
+
   return (
     <div className={estils.pantalla}>
       <CapcaleraTornar text="Dades personals" onTornar={() => navigate("/perfil")} />
 
       <div className={estils.formulari}>
+        <p className={estils.intro}>
+          Completa aquestes dades per contextualitzar el balanç setmanal orientatiu.
+        </p>
+
+        <h2 className={estils.subtitol}>Identificació</h2>
+
         <label className={estils.camp}>
           Nom
           <input
@@ -38,13 +56,56 @@ export default function PantallaDadesPersonals() {
         </label>
 
         <label className={estils.camp}>
-          Correu
+          Correu electrònic
           <input
             type="email"
             value={perfil.correu ?? ""}
             onChange={(e) => actualitzarPerfil({ correu: e.target.value })}
           />
         </label>
+
+        <h2 className={estils.subtitol}>Dades demogràfiques</h2>
+
+        <label className={estils.camp}>
+          Data de naixement
+          <input
+            type="date"
+            value={perfil.naixement ?? ""}
+            onChange={(e) => actualitzarPerfil({ naixement: e.target.value })}
+          />
+        </label>
+
+        <div className={estils.fila}>
+          <label className={estils.camp}>
+            Pes
+            <span className={estils.ambUnitat}>
+              <input
+                type="number"
+                min="30"
+                max="250"
+                value={perfil.pes ?? ""}
+                onChange={(e) => actualitzarPerfil({ pes: e.target.value })}
+              />
+              kg
+            </span>
+          </label>
+
+          <label className={estils.camp}>
+            Alçada
+            <span className={estils.ambUnitat}>
+              <input
+                type="number"
+                min="100"
+                max="250"
+                value={perfil.alcada ?? ""}
+                onChange={(e) => actualitzarPerfil({ alcada: e.target.value })}
+              />
+              cm
+            </span>
+          </label>
+        </div>
+
+        <h2 className={estils.subtitol}>Bloc fisiològic</h2>
 
         <label className={estils.camp}>
           Perfil
@@ -65,17 +126,6 @@ export default function PantallaDadesPersonals() {
             </select>
           </label>
         )}
-
-        <label className={estils.camp}>
-          Pes (kg)
-          <input
-            type="number"
-            min="30"
-            max="250"
-            value={perfil.pes ?? ""}
-            onChange={(e) => actualitzarPerfil({ pes: e.target.value })}
-          />
-        </label>
 
         <fieldset className={estils.grup}>
           <legend>Suplements que vull controlar</legend>
@@ -100,6 +150,22 @@ export default function PantallaDadesPersonals() {
             </div>
           ))}
         </fieldset>
+
+        <h2 className={estils.subtitol}>Al·lèrgies i intoleràncies</h2>
+        <p className={estils.ajuda}>Selecciona totes les que corresponguin</p>
+        <div className={estils.opcions}>
+          {ALLERGIES.map((nom) => (
+            <button
+              key={nom}
+              type="button"
+              className={allergies.includes(nom) ? `${estils.xip} ${estils.xipActiu}` : estils.xip}
+              aria-pressed={allergies.includes(nom)}
+              onClick={() => alternarAllergia(nom)}
+            >
+              {nom}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
