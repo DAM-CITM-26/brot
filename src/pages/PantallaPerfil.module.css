@@ -1,3 +1,42 @@
+.contingut {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--color-blanc);
+  color: inherit;
+  text-decoration: none;
+}
+
+.iconaFila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--color-rosa-suau);
+}
+
+.textFila {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.textFila span {
+  font-size: 12px;
+}
+
 .targeta {
   display: flex;
   align-items: center;

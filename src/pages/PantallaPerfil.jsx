@@ -9,15 +9,26 @@ export default function PantallaPerfil() {
 
   return (
     <Pantalla titol="Perfil">
-      <Link to="/perfil/dades" className={estils.targeta}>
-        <span className={estils.foto}>
-          <img src={iconaPerfil} alt="" />
-        </span>
-        <span>
-          <strong className={estils.nom}>{perfil.nom || "El teu nom"}</strong>
-          <span className={estils.correu}>{perfil.correu || "Afegeix les teves dades"}</span>
-        </span>
-      </Link>
+      <div className={estils.contingut}>
+        <Link to="/perfil/dades" className={estils.targeta}>
+          <span className={estils.foto}>
+            <img src={iconaPerfil} alt="" />
+          </span>
+          <span>
+            <strong className={estils.nom}>{perfil.nom || "El teu nom"}</strong>
+            <span className={estils.correu}>{perfil.correu || "Afegeix les teves dades"}</span>
+          </span>
+        </Link>
+
+        <Link to="/perfil/guardades" className={estils.fila}>
+          <span className={estils.iconaFila} aria-hidden="true">🔖</span>
+          <span className={estils.textFila}>
+            <strong>Totes les receptes guardades</strong>
+            <span>Receptes que has marcat per consultar després</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      </div>
     </Pantalla>
   );
 }
