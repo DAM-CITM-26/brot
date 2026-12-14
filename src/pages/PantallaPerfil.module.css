@@ -4,6 +4,21 @@
   gap: 12px;
 }
 
+.botons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.boto {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--color-verd);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
 .fila {
   display: flex;
   align-items: center;

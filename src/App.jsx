@@ -9,6 +9,7 @@ import PantallaPerfil from "./pages/PantallaPerfil";
 import PantallaDadesPersonals from "./pages/PantallaDadesPersonals";
 import PantallaGuardades from "./pages/PantallaGuardades";
 import PantallaPropies from "./pages/PantallaPropies";
+import PantallaNovaRecepta from "./pages/PantallaNovaRecepta";
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/perfil/dades" element={<PantallaDadesPersonals />} />
         <Route path="/perfil/guardades" element={<PantallaGuardades />} />
         <Route path="/perfil/propies" element={<PantallaPropies />} />
+        <Route path="/perfil/propies/nova" element={<PantallaNovaRecepta />} />
         <Route
           path="*"
           element={

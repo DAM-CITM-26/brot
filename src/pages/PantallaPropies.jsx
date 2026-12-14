@@ -6,7 +6,7 @@ import estils from "./PantallaGuardades.module.css";
 
 export default function PantallaPropies() {
   const navigate = useNavigate();
-  const { perfil, guardades, alternaGuardada } = useBrot();
+  const { perfil } = useBrot();
   const propies = perfil.receptesPropies ?? [];
 
   return (
@@ -16,12 +16,7 @@ export default function PantallaPropies() {
       {propies.length === 0 && <p>Encara no has creat cap recepta.</p>}
 
       {propies.map((recepta) => (
-        <TargetaRecepta
-          key={recepta.id}
-          recepta={recepta}
-          guardada={guardades.includes(recepta.id)}
-          alternaGuardada={alternaGuardada}
-        />
+        <TargetaRecepta key={recepta.id} recepta={recepta} nomesLectura />
       ))}
     </div>
   );

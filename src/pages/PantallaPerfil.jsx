@@ -20,6 +20,12 @@ export default function PantallaPerfil() {
           </span>
         </Link>
 
+        <div className={estils.botons}>
+          <Link to="/perfil/propies/nova" className={estils.boto}>
+            + Crear recepta
+          </Link>
+        </div>
+
         <Link to="/perfil/propies" className={estils.fila}>
           <span className={estils.iconaFila} aria-hidden="true">📓</span>
           <span className={estils.textFila}>
