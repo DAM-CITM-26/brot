@@ -73,6 +73,9 @@ Les pantalles que demanen dades a l'API gestionen tres estats:
 - `src/utils/filtreReceptes.js`: defineix `FILTRES` (`sense-lactics`, `menys-30`, `alt-proteines`, `sense-fruits-secs`) i la funció pura `filtrarReceptes(receptes, cerca, filtresActius)`.
 - `src/utils/etiquetes.js`: calcula `obtenirEtiquetes`, `obtenirAllergens` i `esFontIode` a partir dels ingredients.
 - `src/utils/racions.js`: funció pura `calcularQuantitat(quantitat, racionsActuals, racionsBase)` per escalar i arrodonir les quantitats d'ingredients.
+- `src/utils/dates.js`: setmanes (de dilluns a diumenge) i dates locals.
+- `src/utils/objectius.js`: `calcularObjectiuSetmanal(perfil)`.
+- `src/utils/balanc.js`: suma de nutrients i valor de cada barra.
 
 ## Estat compartit i persistència (`src/context/` + `localStorage`)
 
@@ -99,7 +102,10 @@ La persistència es fa mitjançant el hook `useLocalStorage(clau, valorInicial)`
     "data": "2026-12-10",
     "idRecepta": 715497,
     "nom": "Berry Banana Breakfast Smoothie",
-    "racions": 2,
+    "imatge": "https://...",
+    "origen": "app",
+    "minuts": 5,
+    "racions": 1,
     "nutrients": {
       "ferro": 2.1,
       "zinc": 0.9,
@@ -119,20 +125,42 @@ La persistència es fa mitjançant el hook `useLocalStorage(clau, valorInicial)`
 - Exposat des de `useBrot()`: `registres`, `afegirRegistre(recepta, racions, data)` (per defecte `racions = 1` i `data` d'avui en format local `YYYY-MM-DD`), `eliminarRegistre(idRegistre)`.
 - Cada entrada desa els `nutrients` per ració i `fontIode` perquè la pantalla de Balanç pugui calcular l'acumulat setmanal sense fer peticions extra a l'API.
 
-3. **`brot_perfil`** — Dades personals de l'usuari per personalitzar els objectius nutricionals setmanals:
+3. **`brot_perfil`** — Dades per calcular els objectius i triar els suplements:
 
 ```json
 {
-  "sexe": "altre",
-  "situacio": "cap"
+  "taula": "A",
+  "situacio": "cap",
+  "pes": "60",
+  "vitamines": ["b12", "omega3", "iode"],
+  "frequencies": { "b12": "diaria" }
 }
 ```
 
-- Valors suportats: `sexe` (`"dona"`, `"home"`, `"altre"`) i `situacio` (`"cap"`, `"embaras"`, `"esportista"`).
+- `taula`: `"A"` dona cis, `"B"` home trans amb úter, `"C"` dona trans, `"D"` home cis o home trans sense úter.
+- `situacio` (taules A i B): `cap`, `menstruacio`, `embaras1`, `embaras2`, `embaras3`, `lactancia`, `premenopausia`, `menopausia`.
 - Exposat des de `useBrot()`: `perfil`, `actualitzarPerfil(nouPerfil)`.
+
+4. **`brot_vitamines`** — Suplements marcats. Els setmanals usen la data del dilluns i els diaris el prefix `dia:`:
+
+```json
+{ "2026-12-07": ["b12"], "dia:2026-12-14": ["omega3"] }
+```
+
+- Exposat des de `useBrot()`: `vitaminesPreses`, `alternaVitamina(clau, id)`.
+
+## Càlcul del balanç setmanal
+
+- `I` = Σ (racions × contingut del nutrient per ració)
+- `p` = I / O, on O és l'objectiu setmanal
+- `t` = dies transcorreguts / 7
+- `x` = p − 0,5 · max(0, t − p). El 0 és el centre de la barra i l'1 el final.
+
+Els objectius parteixen de les ingestes de referència de l'EFSA multiplicades per 7 (*Dietary Reference Values*, 2017). Al ferro s'hi aplica un factor 1,8 per dieta vegetal, que no prové d'aquest informe de l'EFSA. El iode es marca sol si algun àpat de la setmana porta alga. Els valors són orientatius.
 
 ## Estat local (`src/hooks/`)
 
 - `useLocalStorage`: sincronitza qualsevol clau d'estat amb `localStorage`.
 - `useReceptes` i `useFiltres` (`src/pages/PantallaReceptes.jsx`): càrrega/cerca de receptes i filtres activats.
+- `useBalancSetmanal` (`PantallaBalanc` i `PantallaApatsRegistrats`): dades de la setmana triada, guardada a la URL (`?setmana=`).
 - `useRecepta` (`src/pages/PantallaDetallRecepta.jsx`) i `useRacions` (`src/components/DetallRecepta.jsx`): càrrega del detall i comptador de racions.

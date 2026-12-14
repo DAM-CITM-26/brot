@@ -1,79 +1,65 @@
-import { NUTRIENTS } from "../data/nutrients";
+// Objectius setmanals: ingestes de referència de l'EFSA (diàries x 7)
+// A: dona cis   B: home trans amb úter
+// C: dona trans D: home cis o home trans sense úter
+export const TAULES = [
+  { id: "A", nom: "Dona cis" },
+  { id: "B", nom: "Home trans amb úter" },
+  { id: "C", nom: "Dona trans" },
+  { id: "D", nom: "Home cis o home trans sense úter" },
+];
 
-const DIES_SETMANA = 7;
+// Només per a les taules A i B
+export const SITUACIONS = [
+  { id: "cap", nom: "Fora de la menstruació" },
+  { id: "menstruacio", nom: "Menstruació" },
+  { id: "embaras1", nom: "Embaràs, 1r trimestre" },
+  { id: "embaras2", nom: "Embaràs, 2n trimestre" },
+  { id: "embaras3", nom: "Embaràs, 3r trimestre" },
+  { id: "lactancia", nom: "Lactància" },
+  { id: "premenopausia", nom: "Premenopausa" },
+  { id: "menopausia", nom: "Menopausa" },
+];
 
-// Valors diaris orientatius de referència segons el sexe
-const OBJECTIUS_DIARIS = {
-  dona: {
-    ferro: 18,
-    zinc: 8,
-    b12: 2.4,
-    vitaminaD: 15,
-    calci: 1000,
-    seleni: 55,
-    colina: 425,
-    riboflavina: 1.1,
-    proteina: 50,
-  },
-  home: {
-    ferro: 8,
-    zinc: 11,
-    b12: 2.4,
-    vitaminaD: 15,
-    calci: 1000,
-    seleni: 55,
-    colina: 550,
-    riboflavina: 1.3,
-    proteina: 60,
-  },
-  altre: {
-    ferro: 13,
-    zinc: 9.5,
-    b12: 2.4,
-    vitaminaD: 15,
-    calci: 1000,
-    seleni: 55,
-    colina: 485,
-    riboflavina: 1.2,
-    proteina: 55,
-  },
-};
+export const BARRES = [
+  { id: "proteina", nom: "Proteïnes" },
+  { id: "riboflavina", nom: "Vitamina B2" },
+  { id: "ferro", nom: "Ferro" },
+  { id: "zinc", nom: "Zinc" },
+  { id: "seleni", nom: "Seleni" },
+  { id: "colina", nom: "Colina" },
+  { id: "vitaminaD", nom: "Vitamina D" },
+  { id: "calci", nom: "Calci" },
+];
 
-// Ajustos diaris addicionals segons la situació personal
-const AJUSTOS_SITUACIO = {
-  cap: {},
-  embaras: {
-    ferro: 9,
-    zinc: 3,
-    b12: 0.4,
-    calci: 200,
-    seleni: 5,
-    colina: 25,
-    riboflavina: 0.3,
-    proteina: 20,
-  },
-  esportista: {
-    ferro: 2,
-    zinc: 2,
-    riboflavina: 0.3,
-    proteina: 25,
-  },
-};
+const FACTOR_FERRO_VEGETAL = 1.8;
+const ZINC_BASE = { A: 71.4, B: 98, C: 71.4, D: 98 };
+const EXTRA_PROTEINA = { embaras1: 7, embaras2: 63, embaras3: 196, lactancia: 133 };
+const PES_PER_DEFECTE = { A: 58.5, B: 58.5, C: 68.1, D: 68.1 };
 
-// Calcula l'objectiu setmanal orientatiu per a cada nutrient numèric segons el perfil
-export function calcularObjectiuSetmanal(perfil = {}) {
-  const { sexe = "altre", situacio = "cap" } = perfil ?? {};
-  const baseDiaria = OBJECTIUS_DIARIS[sexe] ?? OBJECTIUS_DIARIS.altre;
-  const ajustDiari = AJUSTOS_SITUACIO[situacio] ?? AJUSTOS_SITUACIO.cap;
-  const objectius = {};
+export function obtenirTaula(perfil) {
+  return perfil.taula ?? (perfil.sexe === "home" ? "D" : "A");
+}
 
-  for (const nutrient of NUTRIENTS) {
-    if (nutrient.tipus === "numeric") {
-      const valorDiari =
-        (baseDiaria[nutrient.id] ?? 0) + (ajustDiari[nutrient.id] ?? 0);
-      objectius[nutrient.id] = Math.round(valorDiari * DIES_SETMANA * 10) / 10;
-    }
-  }
+export function calcularObjectiuSetmanal(perfil) {
+  const dades = perfil ?? {};
+  const taula = obtenirTaula(dades);
+  const teUter = taula === "A" || taula === "B";
+  const coneguda = SITUACIONS.some((s) => s.id === dades.situacio);
+  const situacio = teUter && coneguda ? dades.situacio : "cap";
+  const embaras = situacio.startsWith("embaras");
+  const lactancia = situacio === "lactancia";
+  const mesFerro =
+    embaras || lactancia || situacio === "menstruacio" || situacio === "premenopausia";
+  const pes = Number(dades.pes) || PES_PER_DEFECTE[taula];
 
-  return objectius;
+  return {
+    ferro: (mesFerro ? 112 : 77) * FACTOR_FERRO_VEGETAL,
+    zinc: lactancia ? 91.7 : embaras ? 82.6 : ZINC_BASE[taula],
+    vitaminaD: 105,
+    calci: taula === "C" ? 7000 : 6650,
+    seleni: lactancia ? 595 : 490,
+    colina: lactancia ? 3640 : embaras ? 3360 : 2800,
+    riboflavina: lactancia ? 14 : embaras ? 13.3 : 11.2,
+    proteina: 5.81 * pes + (EXTRA_PROTEINA[situacio] ?? 0),
+  };
 }

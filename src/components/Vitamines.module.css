@@ -1,0 +1,39 @@
+.titol {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-rosa-fosc);
+}
+
+.graella {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.boto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-rosa-suau);
+  color: var(--color-rosa-fosc);
+  text-align: left;
+}
+
+.boto strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.boto span {
+  font-size: 11px;
+}
+
+.presa {
+  background: var(--color-verd);
+  color: var(--color-verd-fosc);
+}

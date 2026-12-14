@@ -6,12 +6,13 @@ La navegació de l'aplicació es gestiona amb **React Router** (`react-router`),
 
 ```text
 <BrowserRouter>
-└── <Layout>                 (Outlet + BarraNavegacio)
-    ├── /                    PantallaReceptes       (llista, cerca i filtres)
-    ├── /receptes/:id        PantallaDetallRecepta  (detall d'una recepta)
-    ├── /balanc              PantallaBalanc         (en construcció)
-    ├── /perfil              PantallaPerfil         (en construcció)
-    └── *                    Pantalla "No trobada"  (adreça inexistent)
+├── <Layout>                 (Outlet + BarraNavegacio)
+│   ├── /                    PantallaReceptes         (llista, cerca i filtres)
+│   ├── /receptes/:id        PantallaDetallRecepta    (detall d'una recepta)
+│   ├── /balanc              PantallaBalanc           (balanç setmanal)
+│   ├── /perfil              PantallaPerfil           (dades i suplements)
+│   └── *                    Pantalla "No trobada"    (adreça inexistent)
+└── /balanc/apats            PantallaApatsRegistrats  (sense barra inferior)
 ```
 
 ## Detall de cada ruta
@@ -20,13 +21,14 @@ La navegació de l'aplicació es gestiona amb **React Router** (`react-router`),
 | --- | --- | --- | --- |
 | `/` | `PantallaReceptes` | Pestanya **Receptes** (`NavLink`) o entrada inicial | Llista de receptes de l'API, cercador i filtres |
 | `/receptes/:id` | `PantallaDetallRecepta` | Clicant una targeta (`Link`) o escrivint la URL | Carrega la recepta corresponent a l'`id` de la URL |
-| `/balanc` | `PantallaBalanc` | Pestanya **Balanç** (`NavLink`) | Pantalla en construcció |
-| `/perfil` | `PantallaPerfil` | Pestanya **Perfil** (`NavLink`) | Pantalla en construcció |
+| `/balanc` | `PantallaBalanc` | Pestanya **Balanç** (`NavLink`) | Setmana a la URL (`?setmana=`) |
+| `/balanc/apats` | `PantallaApatsRegistrats` | Tocant **Àpats registrats** (`Link`) | Llista de només lectura |
+| `/perfil` | `PantallaPerfil` | Pestanya **Perfil** (`NavLink`) | Perfil i suplements |
 | `*` | `Pantalla` ("No trobada") | Qualsevol adreça que no coincideixi | Mostra l'avís "Aquesta pàgina no existeix." dins del layout |
 
 ## Com funciona la navegació
 
-- **Layout comú (`src/components/Layout.jsx`):** totes les rutes estan niades dins `<Route element={<Layout />}>`. `<Outlet />` pinta la pantalla activa mentre `BarraNavegacio` es manté visible a sota.
+- **Layout comú (`src/components/Layout.jsx`):** les rutes, excepte `/balanc/apats`, estan niades dins `<Route element={<Layout />}>`. `<Outlet />` pinta la pantalla activa mentre `BarraNavegacio` es manté visible a sota.
 - **Pestanyes (`src/components/BarraNavegacio.jsx`):** fa servir `<NavLink>` per navegar entre `/`, `/balanc` i `/perfil`.
 - **Targetes (`src/components/TargetaRecepta.jsx`):** cada targeta enllaça al seu detall amb `<Link to={"/receptes/" + recepta.id}>`, mantenint el botó de guardar independent.
 - **Casos de "No trobat":**

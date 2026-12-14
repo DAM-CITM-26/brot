@@ -1,0 +1,45 @@
+.avis {
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--color-rosa-suau);
+  text-align: center;
+}
+
+.avis h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.avis p {
+  font-size: 14px;
+  color: #5f5f5f;
+}
+
+.icona {
+  font-size: 36px;
+  color: var(--color-rosa-fosc);
+}
+
+.buida {
+  padding: 12px;
+  border: 1px solid #bbbbbb;
+  border-radius: 6px;
+  color: #5f5f5f;
+}
+
+.buida h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.buida p {
+  font-size: 11px;
+}
+
+.linia {
+  height: 10px;
+  margin: 8px 0;
+  border-radius: 999px;
+  background: #e2e2e2;
+}

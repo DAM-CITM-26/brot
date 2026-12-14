@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import DetallRecepta from "../components/DetallRecepta";
 import MissatgeError from "../components/MissatgeError";
+import CapcaleraTornar from "../components/CapcaleraTornar";
 import { useRecepta } from "../hooks/useRecepta";
 import { useBrot } from "../context/BrotContext";
 import estils from "./PantallaDetallRecepta.module.css";
@@ -27,11 +28,7 @@ export default function PantallaDetallRecepta() {
 
   return (
     <div className={estils.pantalla}>
-      <header className={estils.capcalera}>
-        <button type="button" className={estils.botoTornar} onClick={() => navigate(-1)}>
-          ‹ Detall de recepta
-        </button>
-      </header>
+      <CapcaleraTornar text="Detall de recepta" onTornar={() => navigate(-1)} />
 
       <div className={estils.cos}>
         {carregant && <p>Carregant la recepta…</p>}

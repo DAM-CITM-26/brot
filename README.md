@@ -2,7 +2,7 @@
 
 Aplicació web feta amb React i Vite per explorar, cercar, filtrar i guardar receptes vegetarianes (DAM · CITM).
 
-## Què inclou al Sprint 2
+## Què inclou
 
 - Llistat i cerca de receptes vegetarianes carregades des de l'API pública de **Spoonacular** (`src/data/api.js`).
 - Filtres combinables (sense làctics, menys de 30 minuts, alt en proteïnes i sense fruits secs).
@@ -10,7 +10,11 @@ Aplicació web feta amb React i Vite per explorar, cercar, filtrar i guardar rec
 - Botó per marcar receptes com a guardades (estat compartit entre llista i detall).
 - Navegació amb **React Router** (`BrowserRouter`, `Routes`, `Route`, `Layout` amb `Outlet`, `NavLink` i `Link`) i pàgina de "No trobada" (`*`).
 - Gestió dels estats de càrrega, error amb botó **Reintentar** i sense resultats.
-- Barra de navegació inferior amb les pestanyes de Receptes, Balanç setmanal (en construcció) i Perfil (en construcció).
+- Barra de navegació inferior amb les pestanyes de Receptes, Balanç setmanal i Perfil.
+- **Balanç setmanal** (`/balanc`): navegació per setmanes, comptador d'àpats, suplements i una barra per nutrient.
+- **Àpats registrats** (`/balanc/apats`): llista de només lectura dels àpats de la setmana.
+- **Perfil** (`/perfil`): taula de referència, situació, pes i suplements (diaris o setmanals).
+- Proves unitàries amb **Vitest** de les funcions de `src/utils/`.
 
 ## Estructura del projecte
 
@@ -21,12 +25,12 @@ Aplicació web feta amb React i Vite per explorar, cercar, filtrar i guardar rec
 │   └── rutas.md            # Arbre i detall de les rutes amb React Router
 ├── public/                 # Favicon i recursos estàtics
 └── src/
-    ├── assets/             # Icones SVG de la barra de navegació
+    ├── assets/             # Icones de la barra i pastanagues del balanç
     ├── components/         # Components reutilitzables (només pinten)
     ├── data/               # Crides a l'API (api.js) i catàleg de nutrients (nutrients.js)
     ├── hooks/              # Custom hooks d'estat i càrrega de dades
     ├── pages/              # Pantalles de cada ruta
-    ├── utils/              # Funcions pures (filtres, etiquetes/al·lèrgens i racions)
+    ├── utils/              # Funcions pures i les seves proves
     ├── App.jsx
     ├── App.css
     ├── index.css
@@ -56,6 +60,7 @@ npm run dev
 4. Comprovar l'estil del codi i generar la versió de producció:
 
 ```bash
+npm test
 npm run lint
 npm run build
 ```

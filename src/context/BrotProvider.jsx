@@ -1,25 +1,19 @@
 import { BrotContext } from "./BrotContext";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { obtenirDataAvui } from "../utils/dates";
 
 const PERFIL_INICIAL = {
   sexe: "altre",
   situacio: "cap",
 };
 
-// Retorna la data local d'avui en format YYYY-MM-DD
-function obtenirDataAvui() {
-  const avui = new Date();
-  const any = avui.getFullYear();
-  const mes = String(avui.getMonth() + 1).padStart(2, "0");
-  const dia = String(avui.getDate()).padStart(2, "0");
-  return `${any}-${mes}-${dia}`;
-}
-
 // Proveïdor global amb l'estat compartit i persistència a localStorage
 export function BrotProvider({ children }) {
   const [guardades, setGuardades] = useLocalStorage("brot_guardades", []);
   const [registres, setRegistres] = useLocalStorage("brot_registres", []);
   const [perfil, setPerfil] = useLocalStorage("brot_perfil", PERFIL_INICIAL);
+  // { "2026-12-07": ["b12"] }  (la clau és el dilluns de cada setmana)
+  const [vitaminesPreses, setVitaminesPreses] = useLocalStorage("brot_vitamines", {});
 
   function alternaGuardada(id) {
     setGuardades((actuals) =>
@@ -35,6 +29,9 @@ export function BrotProvider({ children }) {
       data,
       idRecepta: recepta.id,
       nom: recepta.nom,
+      imatge: recepta.imatge,
+      origen: recepta.origen,
+      minuts: recepta.minutsTotals ?? recepta.minuts ?? null,
       racions,
       nutrients: recepta.nutrients ?? {},
       fontIode: Boolean(recepta.fontIode),
@@ -53,6 +50,16 @@ export function BrotProvider({ children }) {
     setPerfil((actual) => ({ ...actual, ...nouPerfil }));
   }
 
+  function alternaVitamina(setmana, id) {
+    setVitaminesPreses((actuals) => {
+      const preses = actuals[setmana] ?? [];
+      const noves = preses.includes(id)
+        ? preses.filter((presa) => presa !== id)
+        : [...preses, id];
+      return { ...actuals, [setmana]: noves };
+    });
+  }
+
   const valor = {
     guardades,
     alternaGuardada,
@@ -61,6 +68,8 @@ export function BrotProvider({ children }) {
     eliminarRegistre,
     perfil,
     actualitzarPerfil,
+    vitaminesPreses,
+    alternaVitamina,
   };
 
   return <BrotContext.Provider value={valor}>{children}</BrotContext.Provider>;

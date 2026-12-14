@@ -1,0 +1,20 @@
+.contingut {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comptador {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--color-rosa-suau);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.subtitol {
+  font-size: 18px;
+  font-weight: 500;
+}
