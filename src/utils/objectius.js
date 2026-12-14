@@ -40,15 +40,17 @@ export function obtenirTaula(perfil) {
   return perfil.taula ?? (perfil.sexe === "home" ? "D" : "A");
 }
 
-export function obtenirObjectius(perfil) {
-  const taula = obtenirTaula(perfil);
+export function calcularObjectiuSetmanal(perfil) {
+  const dades = perfil ?? {};
+  const taula = obtenirTaula(dades);
   const teUter = taula === "A" || taula === "B";
-  const situacio = teUter ? perfil.situacio : "cap";
+  const coneguda = SITUACIONS.some((s) => s.id === dades.situacio);
+  const situacio = teUter && coneguda ? dades.situacio : "cap";
   const embaras = situacio.startsWith("embaras");
   const lactancia = situacio === "lactancia";
   const mesFerro =
     embaras || lactancia || situacio === "menstruacio" || situacio === "premenopausia";
-  const pes = Number(perfil.pes) || PES_PER_DEFECTE[taula];
+  const pes = Number(dades.pes) || PES_PER_DEFECTE[taula];
 
   return {
     ferro: (mesFerro ? 112 : 77) * FACTOR_FERRO_VEGETAL,

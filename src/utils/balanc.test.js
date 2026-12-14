@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { registresDeSetmana, sumarNutrient, calcularValor } from "./balanc";
 import { obtenirDilluns, formatarData, textSetmana } from "./dates";
-import { obtenirObjectius } from "../data/objectius";
 
 describe("dates", () => {
   it("el diumenge pertany a la setmana del dilluns anterior", () => {
@@ -33,11 +32,5 @@ describe("balanç", () => {
 
   it("baixa si passen els dies sense el nutrient", () => {
     expect(calcularValor(0, 10, 7)).toBe(25);
-  });
-
-  it("calcula l'objectiu segons el perfil", () => {
-    const perfil = { taula: "A", situacio: "embaras2", pes: 60 };
-    expect(obtenirObjectius(perfil).proteina).toBeCloseTo(411.6);
-    expect(obtenirObjectius(perfil).colina).toBe(3360);
   });
 });

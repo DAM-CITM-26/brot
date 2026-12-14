@@ -8,6 +8,7 @@ export function registresDeSetmana(registres, dilluns) {
 
 // Els nutrients es guarden per ració
 export function sumarNutrient(registres, id) {
+  return registres.reduce(
     (total, r) => total + (r.nutrients?.[id] ?? 0) * r.racions,
     0
   );
