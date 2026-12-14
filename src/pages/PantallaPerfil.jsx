@@ -20,6 +20,24 @@ export default function PantallaPerfil() {
           </span>
         </Link>
 
+        <div className={estils.botons}>
+          <Link to="/perfil/propies/nova" className={estils.boto}>
+            + Crear recepta
+          </Link>
+          <Link to="/perfil/llistes/nova" className={estils.boto}>
+            + Crear llista
+          </Link>
+        </div>
+
+        <Link to="/perfil/propies" className={estils.fila}>
+          <span className={estils.iconaFila} aria-hidden="true">📓</span>
+          <span className={estils.textFila}>
+            <strong>Receptes pròpies</strong>
+            <span>Consulta, edita o elimina les teves receptes</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+
         <Link to="/perfil/guardades" className={estils.fila}>
           <span className={estils.iconaFila} aria-hidden="true">🔖</span>
           <span className={estils.textFila}>
@@ -28,6 +46,19 @@ export default function PantallaPerfil() {
           </span>
           <span aria-hidden="true">›</span>
         </Link>
+
+        {(perfil.llistes ?? []).map((llista) => (
+          <Link key={llista.id} to={`/perfil/llistes/${llista.id}`} className={estils.fila}>
+            <span className={estils.iconaFila} aria-hidden="true">📋</span>
+            <span className={estils.textFila}>
+              <strong>{llista.nom}</strong>
+              <span>
+                {llista.receptes.length} {llista.receptes.length === 1 ? "recepta" : "receptes"}
+              </span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        ))}
       </div>
     </Pantalla>
   );

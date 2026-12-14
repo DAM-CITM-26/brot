@@ -4,3 +4,25 @@
   gap: 12px;
   padding: 80px 24px 110px;
 }
+
+.subtitol {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.propia {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eliminar {
+  align-self: flex-end;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-rosa);
+  font: inherit;
+  font-size: 13px;
+}
