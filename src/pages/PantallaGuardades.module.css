@@ -17,8 +17,20 @@
   gap: 4px;
 }
 
+.enllac {
+  color: inherit;
+  text-decoration: none;
+}
+
+.accions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .eliminar {
   align-self: flex-end;
+  text-decoration: none;
   padding: 4px 8px;
   border: none;
   background: transparent;

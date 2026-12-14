@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import CapcaleraTornar from "../components/CapcaleraTornar";
 import TargetaRecepta from "../components/TargetaRecepta";
 import { useBrot } from "../context/BrotContext";
@@ -22,10 +22,17 @@ export default function PantallaPropies() {
 
       {propies.map((recepta) => (
         <div key={recepta.id} className={estils.propia}>
-          <TargetaRecepta recepta={recepta} nomesLectura />
-          <button type="button" className={estils.eliminar} onClick={() => eliminar(recepta)}>
-            Eliminar
-          </button>
+          <Link to={`/perfil/propies/${recepta.id}`} className={estils.enllac}>
+            <TargetaRecepta recepta={recepta} nomesLectura />
+          </Link>
+          <div className={estils.accions}>
+            <Link to={`/perfil/propies/${recepta.id}/editar`} className={estils.eliminar}>
+              Editar
+            </Link>
+            <button type="button" className={estils.eliminar} onClick={() => eliminar(recepta)}>
+              Eliminar
+            </button>
+          </div>
         </div>
       ))}
     </div>
