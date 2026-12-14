@@ -11,7 +11,16 @@ export default function PantallaNovaRecepta() {
   const [descripcio, setDescripcio] = useState("");
   const [preparacio, setPreparacio] = useState("");
   const [coccio, setCoccio] = useState("");
+  const [imatge, setImatge] = useState("");
   const [ingredients, setIngredients] = useState([{ nom: "", grams: "" }]);
+
+  function triarFoto(event) {
+    const fitxer = event.target.files[0];
+    if (!fitxer) return;
+    const lector = new FileReader();
+    lector.onload = () => setImatge(lector.result);
+    lector.readAsDataURL(fitxer);
+  }
 
   function canviarIngredient(index, camp, valor) {
     setIngredients((actuals) =>
@@ -37,13 +46,15 @@ export default function PantallaNovaRecepta() {
     setPassos((actuals) => [...actuals, ""]);
   }
 
-  function guardar(event) {
-    event.preventDefault();
-    const nova = {
+  const [previa, setPrevia] = useState(false);
+
+  function construirRecepta() {
+    return {
       id: `meva-${Date.now()}`,
       nom: nom.trim(),
       descripcio: descripcio.trim(),
       origen: "meves",
+      imatge,
       minutsPreparacio: Number(preparacio) || null,
       minutsCoccio: Number(coccio) || null,
       minuts: Number(preparacio) + Number(coccio) || null,
@@ -58,7 +69,13 @@ export default function PantallaNovaRecepta() {
       passos: passos.map((pas) => pas.trim()).filter(Boolean),
       racions: 1,
     };
-    actualitzarPerfil({ receptesPropies: [nova, ...(perfil.receptesPropies ?? [])] });
+  }
+
+  const recepta = construirRecepta();
+
+  function guardar(event) {
+    event.preventDefault();
+    actualitzarPerfil({ receptesPropies: [recepta, ...(perfil.receptesPropies ?? [])] });
     navigate("/perfil/propies");
   }
 
@@ -80,6 +97,18 @@ export default function PantallaNovaRecepta() {
             value={descripcio}
             onChange={(e) => setDescripcio(e.target.value)}
           />
+        </label>
+
+        <label className={estils.camp}>
+          Foto opcional
+          <span className={estils.foto}>
+            {imatge ? (
+              <img src={imatge} alt="Foto de la recepta" />
+            ) : (
+              "Afegeix una foto (opcional)"
+            )}
+            <input type="file" accept="image/*" onChange={triarFoto} />
+          </span>
         </label>
 
         <h2 className={estils.subtitol}>Ingredients i grams</h2>
@@ -155,6 +184,29 @@ export default function PantallaNovaRecepta() {
             partir de la base de dades d'ingredients.
           </p>
         </div>
+
+        <button type="button" className={estils.previa} onClick={() => setPrevia(!previa)}>
+          {previa ? "Amagar vista prèvia" : "Vista prèvia"}
+        </button>
+
+        {previa && (
+          <section className={estils.grup}>
+            {recepta.imatge && <img src={recepta.imatge} alt="" className={estils.previaImatge} />}
+            <strong>{recepta.nom || "Sense nom"}</strong>
+            {recepta.descripcio && <p className={estils.ajuda}>{recepta.descripcio}</p>}
+            {recepta.minuts && <p className={estils.ajuda}>{recepta.minuts} min</p>}
+            <ul className={estils.ajuda}>
+              {recepta.ingredients.map((ing) => (
+                <li key={ing.id}>{ing.nom} · {ing.quantitat} g</li>
+              ))}
+            </ul>
+            <ol className={estils.ajuda}>
+              {recepta.passos.map((pas, index) => (
+                <li key={index}>{pas}</li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <button type="submit" className={estils.guardar}>
           Guardar recepta

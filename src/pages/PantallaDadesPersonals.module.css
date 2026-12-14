@@ -112,6 +112,33 @@
   font-size: 15px;
 }
 
+.foto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-rosa-suau);
+  color: var(--color-rosa-fosc);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .ingredient {
   display: grid;
   grid-template-columns: 2fr 1fr 24px;
@@ -143,6 +170,22 @@
   background: var(--color-verd);
   font: inherit;
   font-size: 14px;
+}
+
+.previa {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-blanc);
+  font: inherit;
+  font-size: 14px;
+}
+
+.previaImatge {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
 .fila {
