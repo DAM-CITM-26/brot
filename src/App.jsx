@@ -10,6 +10,8 @@ import PantallaDadesPersonals from "./pages/PantallaDadesPersonals";
 import PantallaGuardades from "./pages/PantallaGuardades";
 import PantallaPropies from "./pages/PantallaPropies";
 import PantallaNovaRecepta from "./pages/PantallaNovaRecepta";
+import PantallaNovaLlista from "./pages/PantallaNovaLlista";
+import PantallaLlista from "./pages/PantallaLlista";
 
 export default function App() {
   return (
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="/perfil/guardades" element={<PantallaGuardades />} />
         <Route path="/perfil/propies" element={<PantallaPropies />} />
         <Route path="/perfil/propies/nova" element={<PantallaNovaRecepta />} />
+        <Route path="/perfil/llistes/nova" element={<PantallaNovaLlista />} />
+        <Route path="/perfil/llistes/:id" element={<PantallaLlista />} />
         <Route
           path="*"
           element={
