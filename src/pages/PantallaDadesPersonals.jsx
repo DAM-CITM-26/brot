@@ -29,6 +29,24 @@ export default function PantallaDadesPersonals() {
 
       <div className={estils.formulari}>
         <label className={estils.camp}>
+          Nom
+          <input
+            type="text"
+            value={perfil.nom ?? ""}
+            onChange={(e) => actualitzarPerfil({ nom: e.target.value })}
+          />
+        </label>
+
+        <label className={estils.camp}>
+          Correu
+          <input
+            type="email"
+            value={perfil.correu ?? ""}
+            onChange={(e) => actualitzarPerfil({ correu: e.target.value })}
+          />
+        </label>
+
+        <label className={estils.camp}>
           Perfil
           <select value={taula} onChange={(e) => actualitzarPerfil({ taula: e.target.value })}>
             {TAULES.map((t) => (
