@@ -3,13 +3,13 @@ import { formatarData, sumarDies } from "./dates";
 export function registresDeSetmana(registres, dilluns) {
   const inici = formatarData(dilluns);
   const final = formatarData(sumarDies(dilluns, 6));
-  return registres.filter((r) => r.data >= inici && r.data <= final);
+  return registres.filter((registre) => registre.data >= inici && registre.data <= final);
 }
 
 // Els nutrients es guarden per ració
 export function sumarNutrient(registres, id) {
   return registres.reduce(
-    (total, r) => total + (r.nutrients?.[id] ?? 0) * r.racions,
+    (total, registre) => total + (registre.nutrients?.[id] ?? 0) * registre.racions,
     0
   );
 }

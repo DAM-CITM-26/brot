@@ -4,12 +4,16 @@ import CapcaleraTornar from "../components/CapcaleraTornar";
 import { useBrot } from "../context/BrotContext";
 import estils from "./PantallaDadesPersonals.module.css";
 
+function crearId() {
+  return `meva-${Date.now()}`;
+}
+
 export default function PantallaNovaRecepta() {
   const navigate = useNavigate();
   const { perfil, actualitzarPerfil } = useBrot();
   const { id } = useParams();
   const propies = perfil.receptesPropies ?? [];
-  const existent = propies.find((r) => r.id === id);
+  const existent = propies.find((propia) => propia.id === id);
 
   const [nom, setNom] = useState(existent?.nom ?? "");
   const [descripcio, setDescripcio] = useState(existent?.descripcio ?? "");
@@ -32,7 +36,7 @@ export default function PantallaNovaRecepta() {
 
   function canviarIngredient(index, camp, valor) {
     setIngredients((actuals) =>
-      actuals.map((ing, i) => (i === index ? { ...ing, [camp]: valor } : ing))
+      actuals.map((ing, posicio) => (posicio === index ? { ...ing, [camp]: valor } : ing))
     );
   }
 
@@ -41,13 +45,13 @@ export default function PantallaNovaRecepta() {
   }
 
   function treureIngredient(index) {
-    setIngredients((actuals) => actuals.filter((_, i) => i !== index));
+    setIngredients((actuals) => actuals.filter((_, posicio) => posicio !== index));
   }
 
   const [passos, setPassos] = useState(existent?.passos?.length ? existent.passos : [""]);
 
   function canviarPas(index, valor) {
-    setPassos((actuals) => actuals.map((pas, i) => (i === index ? valor : pas)));
+    setPassos((actuals) => actuals.map((pas, posicio) => (posicio === index ? valor : pas)));
   }
 
   function afegirPas() {
@@ -58,7 +62,6 @@ export default function PantallaNovaRecepta() {
 
   function construirRecepta() {
     return {
-      id: existent?.id ?? `meva-${Date.now()}`,
       nom: nom.trim(),
       descripcio: descripcio.trim(),
       origen: "meves",
@@ -68,8 +71,8 @@ export default function PantallaNovaRecepta() {
       minuts: Number(preparacio) + Number(coccio) || null,
       ingredients: ingredients
         .filter((ing) => ing.nom.trim())
-        .map((ing, i) => ({
-          id: `ing-${i}`,
+        .map((ing, index) => ({
+          id: `ing-${index}`,
           nom: ing.nom.trim(),
           quantitat: Number(ing.grams) || 0,
           unitat: "g",
@@ -83,10 +86,11 @@ export default function PantallaNovaRecepta() {
 
   function guardar(event) {
     event.preventDefault();
+    const nova = { ...recepta, id: existent?.id ?? crearId() };
     actualitzarPerfil({
       receptesPropies: existent
-        ? propies.map((r) => (r.id === existent.id ? recepta : r))
-        : [recepta, ...propies],
+        ? propies.map((propia) => (propia.id === existent.id ? nova : propia))
+        : [nova, ...propies],
     });
     navigate("/perfil/propies");
   }

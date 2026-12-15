@@ -11,16 +11,16 @@ export default function PantallaLlista() {
   const { perfil, actualitzarPerfil, guardades } = useBrot();
   const { receptes } = useReceptes("");
   const llistes = perfil.llistes ?? [];
-  const llista = llistes.find((l) => l.id === id);
+  const llista = llistes.find((actual) => actual.id === id);
 
   const disponibles = [
     ...(perfil.receptesPropies ?? []),
     ...receptes.filter((recepta) => guardades.includes(recepta.id)),
-  ].filter((recepta) => !llista?.receptes.some((r) => r.id === recepta.id));
+  ].filter((recepta) => !llista?.receptes.some((afegida) => afegida.id === recepta.id));
 
   function canviarReceptes(noves) {
     actualitzarPerfil({
-      llistes: llistes.map((l) => (l.id === id ? { ...l, receptes: noves } : l)),
+      llistes: llistes.map((actual) => (actual.id === id ? { ...actual, receptes: noves } : actual)),
     });
   }
 
@@ -30,12 +30,12 @@ export default function PantallaLlista() {
   }
 
   function treure(idRecepta) {
-    canviarReceptes(llista.receptes.filter((r) => r.id !== idRecepta));
+    canviarReceptes(llista.receptes.filter((recepta) => recepta.id !== idRecepta));
   }
 
   function eliminarLlista() {
     if (!window.confirm(`Vols eliminar la llista "${llista.nom}"?`)) return;
-    actualitzarPerfil({ llistes: llistes.filter((l) => l.id !== id) });
+    actualitzarPerfil({ llistes: llistes.filter((actual) => actual.id !== id) });
     navigate("/perfil");
   }
 

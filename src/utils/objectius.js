@@ -48,12 +48,12 @@ function obtenirPes(dades, taula) {
 // Situacions a tenir en compte. Embaràs i lactància poden coincidir:
 // llavors es calculen totes dues i es queda el valor més alt de cada nutrient
 function situacionsActives(dades) {
-  const f = dades.fisiologic;
-  if (f?.embaras && f?.lactancia) {
-    const trimestre = ["1", "2", "3"].includes(String(f.trimestre)) ? f.trimestre : "1";
+  const fisiologic = dades.fisiologic;
+  if (fisiologic?.embaras && fisiologic?.lactancia) {
+    const trimestre = ["1", "2", "3"].includes(String(fisiologic.trimestre)) ? fisiologic.trimestre : "1";
     return [`embaras${trimestre}`, "lactancia"];
   }
-  const coneguda = SITUACIONS.some((s) => s.id === dades.situacio);
+  const coneguda = SITUACIONS.some((opcio) => opcio.id === dades.situacio);
   return [coneguda ? dades.situacio : "cap"];
 }
 
@@ -80,11 +80,11 @@ export function calcularObjectiuSetmanal(perfil) {
   const teUter = taula === "A" || taula === "B";
   const pes = obtenirPes(dades, taula);
   const situacions = teUter ? situacionsActives(dades) : ["cap"];
-  const objectius = situacions.map((s) => objectiuPerSituacio(taula, s, pes));
+  const objectius = situacions.map((situacio) => objectiuPerSituacio(taula, situacio, pes));
 
   const resultat = {};
   for (const id of Object.keys(objectius[0])) {
-    resultat[id] = Math.max(...objectius.map((o) => o[id]));
+    resultat[id] = Math.max(...objectius.map((objectiu) => objectiu[id]));
   }
   return resultat;
 }

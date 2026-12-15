@@ -18,11 +18,11 @@ const SUPLEMENTS = [
 // Converteix les respostes del bloc fisiològic en la situació que fan servir els objectius.
 // La menstruació no es registra a l'app. Si hi ha embaràs i lactància alhora,
 // objectius.js ho llegeix directament de `fisiologic` i es queda amb el valor més alt.
-function calcularSituacio(f) {
-  if (f.embaras) return ["1", "2", "3"].includes(String(f.trimestre)) ? `embaras${f.trimestre}` : "embaras1";
-  if (f.lactancia) return "lactancia";
-  if (f.menopausa) return "menopausia";
-  if (f.perimenopausa) return "premenopausia";
+function calcularSituacio(respostes) {
+  if (respostes.embaras) return ["1", "2", "3"].includes(String(respostes.trimestre)) ? `embaras${respostes.trimestre}` : "embaras1";
+  if (respostes.lactancia) return "lactancia";
+  if (respostes.menopausa) return "menopausia";
+  if (respostes.perimenopausa) return "premenopausia";
   return "cap";
 }
 
@@ -87,7 +87,7 @@ export default function PantallaDadesPersonals() {
   function alternarAllergia(nom) {
     actualitzarPerfil({
       allergies: allergies.includes(nom)
-        ? allergies.filter((a) => a !== nom)
+        ? allergies.filter((allergia) => allergia !== nom)
         : [...allergies, nom],
     });
   }
@@ -167,8 +167,8 @@ export default function PantallaDadesPersonals() {
         <label className={estils.camp}>
           Perfil
           <select value={taula} onChange={(e) => actualitzarPerfil({ taula: e.target.value })}>
-            {TAULES.map((t) => (
-              <option key={t.id} value={t.id}>{t.nom}</option>
+            {TAULES.map((opcio) => (
+              <option key={opcio.id} value={opcio.id}>{opcio.nom}</option>
             ))}
           </select>
         </label>
@@ -178,7 +178,7 @@ export default function PantallaDadesPersonals() {
             <SiNo
               etiqueta="Embaràs"
               valor={Boolean(fisiologic.embaras)}
-              onCanviar={(v) => canviarFisiologic({ embaras: v })}
+              onCanviar={(valor) => canviarFisiologic({ embaras: valor })}
             />
             {fisiologic.embaras && (
               <label className={estils.camp}>
@@ -196,17 +196,17 @@ export default function PantallaDadesPersonals() {
             <SiNo
               etiqueta="Lactància"
               valor={Boolean(fisiologic.lactancia)}
-              onCanviar={(v) => canviarFisiologic({ lactancia: v })}
+              onCanviar={(valor) => canviarFisiologic({ lactancia: valor })}
             />
             <SiNo
               etiqueta="Perimenopausa"
               valor={Boolean(fisiologic.perimenopausa)}
-              onCanviar={(v) => canviarFisiologic({ perimenopausa: v })}
+              onCanviar={(valor) => canviarFisiologic({ perimenopausa: valor })}
             />
             <SiNo
               etiqueta="Menopausa (≥12 mesos sense regla)"
               valor={Boolean(fisiologic.menopausa)}
-              onCanviar={(v) => canviarFisiologic({ menopausa: v })}
+              onCanviar={(valor) => canviarFisiologic({ menopausa: valor })}
             />
 
             <div className={estils.avis}>
@@ -227,7 +227,7 @@ export default function PantallaDadesPersonals() {
               <SiNo
                 etiqueta={suplement.nom}
                 valor={pren}
-                onCanviar={(v) => canviarSuplement(suplement.id, v)}
+                onCanviar={(valor) => canviarSuplement(suplement.id, valor)}
               />
               {pren && (
                 <label className={estils.camp}>

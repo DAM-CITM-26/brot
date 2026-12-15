@@ -11,7 +11,7 @@ export default function PantallaPropies() {
 
   function eliminar(recepta) {
     if (!window.confirm(`Vols eliminar "${recepta.nom}"?`)) return;
-    actualitzarPerfil({ receptesPropies: propies.filter((r) => r.id !== recepta.id) });
+    actualitzarPerfil({ receptesPropies: propies.filter((propia) => propia.id !== recepta.id) });
   }
 
   return (
