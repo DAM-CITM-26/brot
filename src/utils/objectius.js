@@ -8,10 +8,9 @@ export const TAULES = [
   { id: "D", nom: "Home cis o home trans sense úter" },
 ];
 
-// Només per a les taules A i B
+// Només per a les taules A i B (la menstruació no es registra a l'app)
 export const SITUACIONS = [
-  { id: "cap", nom: "Fora de la menstruació" },
-  { id: "menstruacio", nom: "Menstruació" },
+  { id: "cap", nom: "Cap en especial" },
   { id: "embaras1", nom: "Embaràs, 1r trimestre" },
   { id: "embaras2", nom: "Embaràs, 2n trimestre" },
   { id: "embaras3", nom: "Embaràs, 3r trimestre" },
@@ -40,17 +39,28 @@ export function obtenirTaula(perfil) {
   return perfil.taula ?? (perfil.sexe === "home" ? "D" : "A");
 }
 
-export function calcularObjectiuSetmanal(perfil) {
-  const dades = perfil ?? {};
-  const taula = obtenirTaula(dades);
-  const teUter = taula === "A" || taula === "B";
+// Pes vàlid (30–250 kg); si és buit o absurd s'usa el de referència de la taula
+function obtenirPes(dades, taula) {
+  const pes = Number(dades.pes);
+  return pes >= 30 && pes <= 250 ? pes : PES_PER_DEFECTE[taula];
+}
+
+// Situacions a tenir en compte. Embaràs i lactància poden coincidir:
+// llavors es calculen totes dues i es queda el valor més alt de cada nutrient
+function situacionsActives(dades) {
+  const f = dades.fisiologic;
+  if (f?.embaras && f?.lactancia) {
+    const trimestre = ["1", "2", "3"].includes(String(f.trimestre)) ? f.trimestre : "1";
+    return [`embaras${trimestre}`, "lactancia"];
+  }
   const coneguda = SITUACIONS.some((s) => s.id === dades.situacio);
-  const situacio = teUter && coneguda ? dades.situacio : "cap";
+  return [coneguda ? dades.situacio : "cap"];
+}
+
+function objectiuPerSituacio(taula, situacio, pes) {
   const embaras = situacio.startsWith("embaras");
   const lactancia = situacio === "lactancia";
-  const mesFerro =
-    embaras || lactancia || situacio === "menstruacio" || situacio === "premenopausia";
-  const pes = Number(dades.pes) || PES_PER_DEFECTE[taula];
+  const mesFerro = embaras || lactancia || situacio === "premenopausia";
 
   return {
     ferro: (mesFerro ? 112 : 77) * FACTOR_FERRO_VEGETAL,
@@ -62,4 +72,19 @@ export function calcularObjectiuSetmanal(perfil) {
     riboflavina: lactancia ? 14 : embaras ? 13.3 : 11.2,
     proteina: 5.81 * pes + (EXTRA_PROTEINA[situacio] ?? 0),
   };
+}
+
+export function calcularObjectiuSetmanal(perfil) {
+  const dades = perfil ?? {};
+  const taula = obtenirTaula(dades);
+  const teUter = taula === "A" || taula === "B";
+  const pes = obtenirPes(dades, taula);
+  const situacions = teUter ? situacionsActives(dades) : ["cap"];
+  const objectius = situacions.map((s) => objectiuPerSituacio(taula, s, pes));
+
+  const resultat = {};
+  for (const id of Object.keys(objectius[0])) {
+    resultat[id] = Math.max(...objectius.map((o) => o[id]));
+  }
+  return resultat;
 }
