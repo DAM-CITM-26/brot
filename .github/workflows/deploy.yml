@@ -26,6 +26,8 @@ jobs:
 
       - run: npm install
       - run: npm run build
+        env:
+          VITE_SPOONACULAR_KEY: ${{ secrets.VITE_SPOONACULAR_KEY }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
