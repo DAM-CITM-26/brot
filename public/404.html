@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <title>brot.</title>
+    <script>
+      sessionStorage.setItem(
+        "brot_ruta_inicial",
+        window.location.pathname + window.location.search + window.location.hash
+      );
+      window.location.replace("/brot/");
+    </script>
+  </head>
+  <body></body>
+</html>

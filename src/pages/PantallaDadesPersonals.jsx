@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import CapcaleraTornar from "../components/CapcaleraTornar";
 import { useBrot } from "../context/BrotContext";
+import { TAULES, obtenirTaula } from "../utils/objectius";
 import { VITAMINES_PER_DEFECTE } from "../data/vitamines";
 import estils from "./PantallaDadesPersonals.module.css";
 
@@ -14,13 +15,14 @@ const SUPLEMENTS = [
   { id: "iode", nom: "Iode", dosi: "iode", unitat: "mcg/dia" },
 ];
 
-// Converteix les respostes del bloc fisiològic en la situació que fan servir els objectius
+// Converteix les respostes del bloc fisiològic en la situació que fan servir els objectius.
+// La menstruació no es registra a l'app. Si hi ha embaràs i lactància alhora,
+// objectius.js ho llegeix directament de `fisiologic` i es queda amb el valor més alt.
 function calcularSituacio(respostes) {
-  if (respostes.embaras) return respostes.trimestre ? `embaras${respostes.trimestre}` : "embaras1";
+  if (respostes.embaras) return ["1", "2", "3"].includes(String(respostes.trimestre)) ? `embaras${respostes.trimestre}` : "embaras1";
   if (respostes.lactancia) return "lactancia";
   if (respostes.menopausa) return "menopausia";
   if (respostes.perimenopausa) return "premenopausia";
-  if (respostes.menstruacio) return "menstruacio";
   return "cap";
 }
 
@@ -55,13 +57,15 @@ export default function PantallaDadesPersonals() {
   const { perfil, actualitzarPerfil } = useBrot();
   const triades = perfil.vitamines ?? VITAMINES_PER_DEFECTE;
 
+  const taula = obtenirTaula(perfil);
+  const teUter = taula === "A" || taula === "B";
   const fisiologic = perfil.fisiologic ?? {};
 
   function canviarFisiologic(canvis) {
     const nou = { ...fisiologic, ...canvis };
-    // Regles de compatibilitat: menopausa i menstruació activa no poden ser sí alhora
-    if (canvis.menopausa) nou.menstruacio = false;
-    if (canvis.menstruacio) nou.menopausa = false;
+    // Regles de compatibilitat: peri/menopausa i menopausa no poden ser sí alhora
+    if (canvis.menopausa) nou.perimenopausa = false;
+    if (canvis.perimenopausa) nou.menopausa = false;
     actualitzarPerfil({ fisiologic: nou, situacio: calcularSituacio(nou) });
   }
 
@@ -72,6 +76,10 @@ export default function PantallaDadesPersonals() {
 
   function canviarDosi(id, valor) {
     actualitzarPerfil({ dosis: { ...perfil.dosis, [id]: valor } });
+  }
+
+  function canviarFrequencia(id, frequencia) {
+    actualitzarPerfil({ frequencies: { ...perfil.frequencies, [id]: frequencia } });
   }
 
   const allergies = perfil.allergies ?? [];
@@ -156,80 +164,98 @@ export default function PantallaDadesPersonals() {
 
         <h2 className={estils.subtitol}>Bloc fisiològic</h2>
 
-        <SiNo
-          etiqueta="Menstruació"
-          textSi="Activa"
-          valor={Boolean(fisiologic.menstruacio)}
-          onCanviar={(valor) => canviarFisiologic({ menstruacio: valor })}
-        />
-        <SiNo
-          etiqueta="Menstruació abundant"
-          valor={Boolean(fisiologic.abundant)}
-          onCanviar={(valor) => canviarFisiologic({ abundant: valor })}
-        />
-        <SiNo
-          etiqueta="Embaràs"
-          valor={Boolean(fisiologic.embaras)}
-          onCanviar={(valor) => canviarFisiologic({ embaras: valor })}
-        />
         <label className={estils.camp}>
-          Trimestre (si estàs embarassada)
-          <select
-            value={fisiologic.trimestre ?? ""}
-            onChange={(e) => canviarFisiologic({ trimestre: e.target.value })}
-          >
-            <option value="">Selecciona un trimestre</option>
-            <option value="1">1r trimestre</option>
-            <option value="2">2n trimestre</option>
-            <option value="3">3r trimestre</option>
+          Perfil
+          <select value={taula} onChange={(e) => actualitzarPerfil({ taula: e.target.value })}>
+            {TAULES.map((opcio) => (
+              <option key={opcio.id} value={opcio.id}>{opcio.nom}</option>
+            ))}
           </select>
         </label>
-        <SiNo
-          etiqueta="Lactància"
-          valor={Boolean(fisiologic.lactancia)}
-          onCanviar={(valor) => canviarFisiologic({ lactancia: valor })}
-        />
-        <SiNo
-          etiqueta="Peri/menopausa"
-          valor={Boolean(fisiologic.perimenopausa)}
-          onCanviar={(valor) => canviarFisiologic({ perimenopausa: valor })}
-        />
-        <SiNo
-          etiqueta="Menopausa (≥12 mesos sense regla)"
-          valor={Boolean(fisiologic.menopausa)}
-          onCanviar={(valor) => canviarFisiologic({ menopausa: valor })}
-        />
 
-        <div className={estils.avis}>
-          <strong>Regles de compatibilitat</strong>
-          <p className={estils.ajuda}>
-            Menopausa i menstruació activa no poden ser sí alhora. Embaràs i
-            lactància sí que poden coincidir.
-          </p>
-        </div>
+        {teUter && (
+          <>
+            <SiNo
+              etiqueta="Embaràs"
+              valor={Boolean(fisiologic.embaras)}
+              onCanviar={(valor) => canviarFisiologic({ embaras: valor })}
+            />
+            {fisiologic.embaras && (
+              <label className={estils.camp}>
+                Trimestre
+                <select
+                  value={fisiologic.trimestre ?? "1"}
+                  onChange={(e) => canviarFisiologic({ trimestre: e.target.value })}
+                >
+                  <option value="1">1r trimestre</option>
+                  <option value="2">2n trimestre</option>
+                  <option value="3">3r trimestre</option>
+                </select>
+              </label>
+            )}
+            <SiNo
+              etiqueta="Lactància"
+              valor={Boolean(fisiologic.lactancia)}
+              onCanviar={(valor) => canviarFisiologic({ lactancia: valor })}
+            />
+            <SiNo
+              etiqueta="Perimenopausa"
+              valor={Boolean(fisiologic.perimenopausa)}
+              onCanviar={(valor) => canviarFisiologic({ perimenopausa: valor })}
+            />
+            <SiNo
+              etiqueta="Menopausa (≥12 mesos sense regla)"
+              valor={Boolean(fisiologic.menopausa)}
+              onCanviar={(valor) => canviarFisiologic({ menopausa: valor })}
+            />
+
+            <div className={estils.avis}>
+              <strong>Regles de compatibilitat</strong>
+              <p className={estils.ajuda}>
+                Perimenopausa i menopausa no poden ser sí alhora. Embaràs i
+                lactància sí que poden coincidir.
+              </p>
+            </div>
+          </>
+        )}
 
         <h2 className={estils.subtitol}>Suplements</h2>
-        {SUPLEMENTS.map((suplement) => (
-          <div key={suplement.id} className={estils.formulari}>
-            <SiNo
-              etiqueta={suplement.nom}
-              valor={triades.includes(suplement.id)}
-              onCanviar={(valor) => canviarSuplement(suplement.id, valor)}
-            />
-            <label className={estils.camp}>
-              Dosi de {suplement.dosi} (si prens)
-              <span className={estils.ambUnitat}>
-                <input
-                  type="number"
-                  min="0"
-                  value={perfil.dosis?.[suplement.id] ?? ""}
-                  onChange={(e) => canviarDosi(suplement.id, e.target.value)}
-                />
-                {suplement.unitat}
-              </span>
-            </label>
-          </div>
-        ))}
+        {SUPLEMENTS.map((suplement) => {
+          const pren = triades.includes(suplement.id);
+          return (
+            <div key={suplement.id} className={estils.formulari}>
+              <SiNo
+                etiqueta={suplement.nom}
+                valor={pren}
+                onCanviar={(valor) => canviarSuplement(suplement.id, valor)}
+              />
+              {pren && (
+                <label className={estils.camp}>
+                  Freqüència
+                  <select
+                    value={perfil.frequencies?.[suplement.id] ?? "setmanal"}
+                    onChange={(e) => canviarFrequencia(suplement.id, e.target.value)}
+                  >
+                    <option value="setmanal">Setmanal</option>
+                    <option value="diaria">Diària</option>
+                  </select>
+                </label>
+              )}
+              <label className={estils.camp}>
+                Dosi de {suplement.dosi} (si prens)
+                <span className={estils.ambUnitat}>
+                  <input
+                    type="number"
+                    min="0"
+                    value={perfil.dosis?.[suplement.id] ?? ""}
+                    onChange={(e) => canviarDosi(suplement.id, e.target.value)}
+                  />
+                  {suplement.unitat}
+                </span>
+              </label>
+            </div>
+          );
+        })}
 
         <h2 className={estils.subtitol}>Al·lèrgies i intoleràncies</h2>
         <p className={estils.ajuda}>Selecciona totes les que corresponguin</p>
