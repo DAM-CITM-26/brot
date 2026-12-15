@@ -3,6 +3,8 @@ import { TEXT_ORIGEN } from "../utils/origen";
 import estils from "./TargetaRecepta.module.css";
 
 export default function TargetaRecepta({ recepta, guardada, alternaGuardada, nomesLectura }) {
+  const enllac =
+    recepta.origen === "meves" ? `/perfil/propies/${recepta.id}` : `/receptes/${recepta.id}`;
   const contingut = (
     <>
       {recepta.imatge ? (
@@ -30,17 +32,19 @@ export default function TargetaRecepta({ recepta, guardada, alternaGuardada, nom
         <div className={estils.enllac}>{contingut}</div>
       ) : (
         <>
-          <Link to={`/receptes/${recepta.id}`} className={estils.enllac}>
+          <Link to={enllac} className={estils.enllac}>
             {contingut}
           </Link>
-          <button
-            type="button"
-            className={estils.guardar}
-            onClick={() => alternaGuardada(recepta.id)}
-            aria-label={guardada ? "Treure de guardades" : "Guardar recepta"}
-          >
-            {guardada ? "♥" : "♡"}
-          </button>
+          {alternaGuardada && (
+            <button
+              type="button"
+              className={estils.guardar}
+              onClick={() => alternaGuardada(recepta)}
+              aria-label={guardada ? "Treure de guardades" : "Guardar recepta"}
+            >
+              {guardada ? "♥" : "♡"}
+            </button>
+          )}
         </>
       )}
     </article>

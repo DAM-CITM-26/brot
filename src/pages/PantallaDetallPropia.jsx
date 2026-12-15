@@ -12,7 +12,7 @@ export default function PantallaDetallPropia() {
 
   return (
     <div className={estils.pantalla}>
-      <CapcaleraTornar text="Detall de recepta" onTornar={() => navigate("/perfil/propies")} />
+      <CapcaleraTornar text="Detall de recepta" onTornar={() => navigate(-1)} />
 
       <div className={estils.cos}>
         {!recepta && <p>Aquesta recepta no existeix.</p>}

@@ -2,20 +2,18 @@ import { useNavigate, useParams } from "react-router";
 import CapcaleraTornar from "../components/CapcaleraTornar";
 import TargetaRecepta from "../components/TargetaRecepta";
 import { useBrot } from "../context/BrotContext";
-import { useReceptes } from "../hooks/useReceptes";
 import estils from "./PantallaGuardades.module.css";
 
 export default function PantallaLlista() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { perfil, actualitzarPerfil, guardades } = useBrot();
-  const { receptes } = useReceptes("");
+  const { perfil, actualitzarPerfil, receptesGuardades } = useBrot();
   const llistes = perfil.llistes ?? [];
   const llista = llistes.find((actual) => actual.id === id);
 
   const disponibles = [
     ...(perfil.receptesPropies ?? []),
-    ...receptes.filter((recepta) => guardades.includes(recepta.id)),
+    ...receptesGuardades.filter((recepta) => recepta.origen !== "meves"),
   ].filter((recepta) => !llista?.receptes.some((afegida) => afegida.id === recepta.id));
 
   function canviarReceptes(noves) {
@@ -51,7 +49,7 @@ export default function PantallaLlista() {
 
           {llista.receptes.map((recepta) => (
             <div key={recepta.id} className={estils.propia}>
-              <TargetaRecepta recepta={recepta} nomesLectura />
+              <TargetaRecepta recepta={recepta} />
               <button type="button" className={estils.eliminar} onClick={() => treure(recepta.id)}>
                 Treure de la llista
               </button>
@@ -64,7 +62,7 @@ export default function PantallaLlista() {
           )}
           {disponibles.map((recepta) => (
             <div key={recepta.id} className={estils.propia}>
-              <TargetaRecepta recepta={recepta} nomesLectura />
+              <TargetaRecepta recepta={recepta} />
               <button type="button" className={estils.eliminar} onClick={() => afegir(recepta)}>
                 + Afegir a la llista
               </button>
