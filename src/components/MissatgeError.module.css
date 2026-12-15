@@ -16,6 +16,7 @@
 }
 
 .botoReintentar {
+  min-height: 44px;
   padding: 10px 16px;
   border: none;
   border-radius: 8px;

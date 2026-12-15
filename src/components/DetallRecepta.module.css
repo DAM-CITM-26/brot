@@ -61,7 +61,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 4px 14px;
   border-radius: 10px;
   background: var(--color-verd);
 }
@@ -73,8 +73,8 @@
 }
 
 .racions button {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   border: 2px solid var(--color-text);
   border-radius: 50%;
   background: transparent;
@@ -173,6 +173,7 @@
 .botoPrincipal,
 .botoSecundari {
   width: 100%;
+  min-height: 44px;
   padding: 12px;
   border-radius: 8px;
   font-size: 15px;

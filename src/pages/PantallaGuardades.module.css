@@ -40,7 +40,10 @@
 }
 
 .eliminar {
+  display: flex;
+  align-items: center;
   align-self: flex-end;
+  min-height: 44px;
   text-decoration: none;
   padding: 4px 8px;
   border: none;
