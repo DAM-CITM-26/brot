@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import CapcaleraTornar from "../components/CapcaleraTornar";
 import { useBrot } from "../context/BrotContext";
 import estils from "./PantallaDadesPersonals.module.css";
@@ -7,12 +7,20 @@ import estils from "./PantallaDadesPersonals.module.css";
 export default function PantallaNovaRecepta() {
   const navigate = useNavigate();
   const { perfil, actualitzarPerfil } = useBrot();
-  const [nom, setNom] = useState("");
-  const [descripcio, setDescripcio] = useState("");
-  const [preparacio, setPreparacio] = useState("");
-  const [coccio, setCoccio] = useState("");
-  const [imatge, setImatge] = useState("");
-  const [ingredients, setIngredients] = useState([{ nom: "", grams: "" }]);
+  const { id } = useParams();
+  const propies = perfil.receptesPropies ?? [];
+  const existent = propies.find((r) => r.id === id);
+
+  const [nom, setNom] = useState(existent?.nom ?? "");
+  const [descripcio, setDescripcio] = useState(existent?.descripcio ?? "");
+  const [preparacio, setPreparacio] = useState(existent?.minutsPreparacio ?? "");
+  const [coccio, setCoccio] = useState(existent?.minutsCoccio ?? "");
+  const [imatge, setImatge] = useState(existent?.imatge ?? "");
+  const [ingredients, setIngredients] = useState(
+    existent?.ingredients?.length
+      ? existent.ingredients.map((ing) => ({ nom: ing.nom, grams: ing.quantitat }))
+      : [{ nom: "", grams: "" }]
+  );
 
   function triarFoto(event) {
     const fitxer = event.target.files[0];
@@ -36,7 +44,7 @@ export default function PantallaNovaRecepta() {
     setIngredients((actuals) => actuals.filter((_, i) => i !== index));
   }
 
-  const [passos, setPassos] = useState([""]);
+  const [passos, setPassos] = useState(existent?.passos?.length ? existent.passos : [""]);
 
   function canviarPas(index, valor) {
     setPassos((actuals) => actuals.map((pas, i) => (i === index ? valor : pas)));
@@ -50,7 +58,7 @@ export default function PantallaNovaRecepta() {
 
   function construirRecepta() {
     return {
-      id: `meva-${Date.now()}`,
+      id: existent?.id ?? `meva-${Date.now()}`,
       nom: nom.trim(),
       descripcio: descripcio.trim(),
       origen: "meves",
@@ -75,13 +83,20 @@ export default function PantallaNovaRecepta() {
 
   function guardar(event) {
     event.preventDefault();
-    actualitzarPerfil({ receptesPropies: [recepta, ...(perfil.receptesPropies ?? [])] });
+    actualitzarPerfil({
+      receptesPropies: existent
+        ? propies.map((r) => (r.id === existent.id ? recepta : r))
+        : [recepta, ...propies],
+    });
     navigate("/perfil/propies");
   }
 
   return (
     <div className={estils.pantalla}>
-      <CapcaleraTornar text="Crear recepta" onTornar={() => navigate("/perfil")} />
+      <CapcaleraTornar
+        text={existent ? "Editar recepta" : "Crear recepta"}
+        onTornar={() => navigate(existent ? "/perfil/propies" : "/perfil")}
+      />
 
       <form className={estils.formulari} onSubmit={guardar}>
         <label className={estils.camp}>

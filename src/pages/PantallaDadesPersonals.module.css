@@ -16,18 +16,6 @@
   background: var(--color-blanc);
 }
 
-.grup legend {
-  float: left;
-  font-weight: 500;
-}
-
-.opcio {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .formulari {
   display: flex;
   flex-direction: column;
@@ -71,6 +59,12 @@
 .opcions {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.siNo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 

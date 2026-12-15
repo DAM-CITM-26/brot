@@ -33,6 +33,12 @@ export default function PantallaLlista() {
     canviarReceptes(llista.receptes.filter((r) => r.id !== idRecepta));
   }
 
+  function eliminarLlista() {
+    if (!window.confirm(`Vols eliminar la llista "${llista.nom}"?`)) return;
+    actualitzarPerfil({ llistes: llistes.filter((l) => l.id !== id) });
+    navigate("/perfil");
+  }
+
   return (
     <div className={estils.pantalla}>
       <CapcaleraTornar text={llista ? llista.nom : "Llista"} onTornar={() => navigate("/perfil")} />
@@ -64,6 +70,10 @@ export default function PantallaLlista() {
               </button>
             </div>
           ))}
+
+          <button type="button" className={estils.eliminarLlista} onClick={eliminarLlista}>
+            Eliminar llista
+          </button>
         </>
       )}
     </div>
