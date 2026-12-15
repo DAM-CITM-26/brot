@@ -9,17 +9,22 @@ const PERFIL_INICIAL = {
 
 // Proveïdor global amb l'estat compartit i persistència a localStorage
 export function BrotProvider({ children }) {
-  const [guardades, setGuardades] = useLocalStorage("brot_guardades", []);
+  const [receptesGuardades, setReceptesGuardades] = useLocalStorage("brot_receptes_guardades", []);
   const [registres, setRegistres] = useLocalStorage("brot_registres", []);
   const [perfil, setPerfil] = useLocalStorage("brot_perfil", PERFIL_INICIAL);
   // { "2026-12-07": ["b12"] }  (la clau és el dilluns de cada setmana)
   const [vitaminesPreses, setVitaminesPreses] = useLocalStorage("brot_vitamines", {});
 
-  function alternaGuardada(id) {
-    setGuardades((actuals) =>
-      actuals.includes(id)
-        ? actuals.filter((guardadaId) => guardadaId !== id)
-        : [...actuals, id]
+  const guardades = receptesGuardades.map((recepta) => recepta.id);
+
+  function alternaGuardada(recepta) {
+    const { id, nom, imatge, origen, racions } = recepta;
+    const minuts = recepta.minutsTotals ?? recepta.minuts ?? null;
+
+    setReceptesGuardades((actuals) =>
+      actuals.some((guardada) => guardada.id === id)
+        ? actuals.filter((guardada) => guardada.id !== id)
+        : [...actuals, { id, nom, imatge, origen, minuts, racions }]
     );
   }
 
@@ -62,6 +67,7 @@ export function BrotProvider({ children }) {
 
   const valor = {
     guardades,
+    receptesGuardades,
     alternaGuardada,
     registres,
     afegirRegistre,

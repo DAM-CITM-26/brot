@@ -122,7 +122,7 @@ export default function DetallRecepta({
       <button
         type="button"
         className={estils.botoSecundari}
-        onClick={() => alternaGuardada(recepta.id)}
+        onClick={() => alternaGuardada(recepta)}
       >
         {guardada ? "Recepta guardada" : "Guardar recepta"}
       </button>
