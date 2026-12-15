@@ -19,6 +19,7 @@
 
 .buscador input {
   flex: 1;
+  height: 100%;
   min-width: 0;
   border: none;
   outline: none;
@@ -33,7 +34,9 @@
 }
 
 .buscadorEsborrar {
-  padding: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: none;
   background: transparent;
   color: var(--color-rosa);
@@ -50,6 +53,7 @@
 }
 
 .filtre {
+  min-height: 44px;
   padding: 6px 14px;
   border: transparent;
   border-radius: 999px;
@@ -62,6 +66,10 @@
 
 .filtreActiu {
   background: var(--color-rosa-suau);
+}
+
+.filtreActiu::before {
+  content: "✓ ";
 }
 
 .llista {

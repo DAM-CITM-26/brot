@@ -10,7 +10,7 @@ export default function PantallaApatsRegistrats() {
   const { dilluns, clau, esActual, apats, canviarSetmana } = useBalancSetmanal();
 
   return (
-    <div className={estils.pantalla}>
+    <main className={estils.pantalla}>
       <CapcaleraTornar
         text="Balanç setmanal"
         onTornar={() => navigate(`/balanc?setmana=${clau}`)}
@@ -37,6 +37,6 @@ export default function PantallaApatsRegistrats() {
           }}
         />
       ))}
-    </div>
+    </main>
   );
 }
