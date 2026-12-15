@@ -44,7 +44,7 @@ export function calcularObjectiuSetmanal(perfil) {
   const dades = perfil ?? {};
   const taula = obtenirTaula(dades);
   const teUter = taula === "A" || taula === "B";
-  const coneguda = SITUACIONS.some((s) => s.id === dades.situacio);
+  const coneguda = SITUACIONS.some((opcio) => opcio.id === dades.situacio);
   const situacio = teUter && coneguda ? dades.situacio : "cap";
   const embaras = situacio.startsWith("embaras");
   const lactancia = situacio === "lactancia";

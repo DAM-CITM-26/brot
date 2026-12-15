@@ -29,18 +29,18 @@ export function useBalancSetmanal() {
   const avui = obtenirDataAvui();
   const teAlga = apats.some((apat) => apat.fontIode);
 
-  const vitamines = VITAMINES.filter((v) => triades.includes(v.id)).map((v) => {
-    const diaria = perfil.frequencies?.[v.id] === "diaria";
+  const vitamines = VITAMINES.filter((vitamina) => triades.includes(vitamina.id)).map((vitamina) => {
+    const diaria = perfil.frequencies?.[vitamina.id] === "diaria";
     const clauPresa = diaria ? `dia:${avui}` : clau;
-    const marcada = vitaminesPreses[clauPresa]?.includes(v.id) ?? false;
-    const perAlga = v.id === "iode" && teAlga;
+    const marcada = vitaminesPreses[clauPresa]?.includes(vitamina.id) ?? false;
+    const perAlga = vitamina.id === "iode" && teAlga;
     let presa = marcada || perAlga;
     let estat = presa ? "presa" : "falta prendre";
 
     // Suplement diari en una setmana passada: només es compten els dies
     if (diaria && !esActual) {
-      const total = [0, 1, 2, 3, 4, 5, 6].filter((i) =>
-        vitaminesPreses[`dia:${formatarData(sumarDies(dilluns, i))}`]?.includes(v.id)
+      const total = [0, 1, 2, 3, 4, 5, 6].filter((dia) =>
+        vitaminesPreses[`dia:${formatarData(sumarDies(dilluns, dia))}`]?.includes(vitamina.id)
       ).length;
       presa = total === 7;
       estat = `${total}/7 dies`;
@@ -48,7 +48,7 @@ export function useBalancSetmanal() {
       estat = presa ? "presa avui" : "falta avui";
     }
 
-    return { ...v, presa, estat, clauPresa, bloquejada: diaria && !esActual };
+    return { ...vitamina, presa, estat, clauPresa, bloquejada: diaria && !esActual };
   });
 
   function canviarSetmana(passos) {

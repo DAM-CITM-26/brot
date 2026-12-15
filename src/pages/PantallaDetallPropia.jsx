@@ -8,7 +8,7 @@ export default function PantallaDetallPropia() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { perfil, guardades, alternaGuardada, afegirRegistre } = useBrot();
-  const recepta = (perfil.receptesPropies ?? []).find((r) => r.id === id);
+  const recepta = (perfil.receptesPropies ?? []).find((propia) => propia.id === id);
 
   return (
     <div className={estils.pantalla}>
