@@ -5,15 +5,27 @@
   padding: 80px 24px 110px;
 }
 
+/* Foco visible en tots els controls (2.4.7 / 2.4.11) */
+.pantalla :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-focus, #1a1a1a);
+  outline-offset: 2px;
+}
+
 .grup {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   margin: 0;
   padding: 16px;
   border: none;
   border-radius: 12px;
   background: var(--color-blanc);
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
 }
 
 .formulari {
@@ -33,24 +45,45 @@
   font-weight: 500;
 }
 
+/* Serveix tant per a <div> + <label> com per a <fieldset> + <legend> */
 .camp {
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  font-size: 14px;
+}
+
+.camp legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.obligatori {
   font-size: 12px;
 }
 
-.camp select,
-.camp input,
-.camp textarea {
+/* Controls de text, data, número i select (borde visible: 1.4.11) */
+.control {
   min-height: 44px;
   padding: 10px;
-  border: none;
+  border: 1px solid var(--color-vora, #6b6b6b);
   border-radius: 6px;
   background: var(--color-blanc);
   font: inherit;
   font-size: 14px;
+}
+
+.control[aria-invalid="true"] {
+  border: 2px solid var(--color-error, #b00020);
+}
+
+.grup .control {
+  background: var(--color-fons);
 }
 
 .ajuda {
@@ -58,9 +91,53 @@
   font-size: 12px;
 }
 
+/* Missatge d'error: text + icona, mai només color (1.4.1) */
+.error {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-error, #b00020);
+}
+
+.error::before {
+  content: "⚠";
+  content: "⚠" / "";
+}
+
+.nomesLector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.resumErrors {
+  border: 2px solid var(--color-error, #b00020);
+  background: var(--color-blanc);
+  color: inherit;
+}
+
+.llistaErrors {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.llistaErrors a {
+  color: var(--color-error, #b00020);
+}
+
+/* S'adapta a l'ample disponible i al zoom (1.4.10) */
 .opcions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
 }
 
@@ -70,27 +147,63 @@
   gap: 8px;
 }
 
+/* Xip basat en <input type="radio|checkbox"> real, amagat visualment però focusable */
+.opcioXip {
+  position: relative;
+  display: block;
+}
+
+.opcioXip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .xip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 10px 4px;
-  border: none;
+  border: 1px solid var(--color-vora, #6b6b6b);
   border-radius: 6px;
   background: var(--color-blanc);
-  font: inherit;
   font-size: 14px;
+  text-align: center;
 }
 
-.xipActiu {
+.opcioXip input:checked + .xip {
+  border-color: var(--color-rosa-fosc);
   background: var(--color-rosa-suau);
   color: var(--color-rosa-fosc);
+  font-weight: 600;
 }
 
-.xipActiu::before {
+.opcioXip input:checked + .xip::before {
   content: "✓ ";
 }
 
-.grup .camp select {
-  background: var(--color-fons);
+.opcioXip input:focus-visible + .xip {
+  outline: 3px solid var(--color-focus, #1a1a1a);
+  outline-offset: 2px;
+}
+
+.casella {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.casella input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 2px 0 0;
 }
 
 .avis {
@@ -104,6 +217,7 @@
 }
 
 .guardar {
+  min-height: 44px;
   padding: 12px;
   border: none;
   border-radius: 8px;
@@ -113,6 +227,43 @@
   font-size: 15px;
 }
 
+.fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.ambUnitat {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  border: 1px solid var(--color-vora, #6b6b6b);
+  border-radius: 6px;
+  background: var(--color-blanc);
+  color: var(--color-rosa-fosc);
+}
+
+.ambUnitat:focus-within {
+  outline: 3px solid var(--color-focus, #1a1a1a);
+  outline-offset: 2px;
+}
+
+/* L'input dins de la unitat no porta ni borde ni outline propis: ja els té el contenidor */
+.ambUnitat .control {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.ambUnitat:has(.control[aria-invalid="true"]) {
+  border: 2px solid var(--color-error, #b00020);
+}
+
+/* --- Classes heretades que aquesta pantalla ja no fa servir (les deixo intactes) --- */
 .foto {
   position: relative;
   display: flex;
@@ -147,18 +298,6 @@
   gap: 8px;
 }
 
-.ingredient > input,
-.ambUnitat input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--color-blanc);
-  font: inherit;
-  font-size: 14px;
-}
-
 .treure {
   width: 44px;
   height: 44px;
@@ -191,25 +330,4 @@
   height: 140px;
   object-fit: cover;
   border-radius: 8px;
-}
-
-.fila {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-.ambUnitat {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 10px;
-  border-radius: 6px;
-  background: var(--color-blanc);
-  color: var(--color-rosa-fosc);
-}
-
-.ambUnitat input {
-  flex: 1;
 }
